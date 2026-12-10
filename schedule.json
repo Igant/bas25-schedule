@@ -1,7 +1,16 @@
 {
   "group": "БАС-25",
-  "status": "waiting_for_first_run",
+  "source": "https://t.me/s/unitech_mo",
+  "post_url": "https://t.me/unitech_mo/19302",
+  "published_at": "2026-12-10T17:55:02+00:00",
+  "checked_at": "2026-12-10T22:13:21.532973+00:00",
+  "image_sha256": "cd18a27ca0299ed5f204c81ca6e3dcd1c778b0db6931501217bd5d8f62d315fc",
+  "image_size": [
+    566,
+    800
+  ],
+  "group_detected": false,
+  "ocr_text": "Пятница, 11 лекабря 2026г. числитель,\nne Е = EAR |\nProne Es ears) Sac | dar eeas |__| le |S НЫНЕ\nЕЕ И\nfea | АЕ Ен EE] EG ЕН, |\nпы ЕЕ |\nфо |, ates Е ЕЕ yrs НЕ. НЕЕ | |\nfree | С. ЕЕ LEE] eens | ГЕН |\nИ Sore [узнаешь СА] Jeena НИ | Полотна i\nрен i НЕЕ Е vse | | НИ | |\nпо [ЕЕ а a reas ВЕ, НЕВЫ | |\nрес АЕ Е СЕБЕ Е |\nре Ев ЗЕ АВЕ о [ЗЕЕ | TEEN (Sees tard |\nро Е | ЕЕ ыы | HE Зее: |\nЕН\nо Е т | мор Е |\nЕЕ\nnoe ЕЕ ЕЕ ape ВЕ ыоа ЕЕ ERR A] |\nЕе Г Ш\nкем | | Ев [ee See ЕЕ |\nHeese SSeS\n",
   "lessons": [],
-  "ocr_text": "",
-  "source": "https://t.me/s/unitech_mo"
+  "status": "ocr_diagnostic_only"
 }
