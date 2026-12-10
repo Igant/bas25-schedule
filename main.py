@@ -281,6 +281,9 @@ def main():
     raw = image_response.content
     original = Image.open(io.BytesIO(raw)).convert("RGB")
 
+    Path("debug").mkdir(exist_ok=True)
+    original.save("debug/source.jpg", quality=95)
+
     enlarged = original.resize(
         (original.width * 4, original.height * 4),
         Image.Resampling.LANCZOS
@@ -345,8 +348,11 @@ def main():
         }
 
         crop = gray.crop((left, 0, right, gray.height))
+        crop.save("debug/bas25_column.png")
         column_text = recognize_column(crop)
         column_words = recognize_column_words(crop)
+
+    gray.save("debug/processed.png")
 
     payload = {
         "group_candidates": group_candidates,
