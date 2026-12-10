@@ -395,98 +395,143 @@ def main():
 
     if not candidates:
         raise RuntimeError(
-            "No timetable photo found in the 20:30-22:00 Moscow posting window"
+            "No photo post found in the 20:30-22:00 Moscow posting window"
         )
 
-    found = max(candidates, key=lambda item: item["_sort"])
+    # Check newest posts first. A post is accepted only when its image
+    # contains the BAS-25 group label AND a recognizable timetable grid.
+    candidates.sort(key=lambda item: item["_sort"], reverse=True)
+    found = None
+    original = None
+    gray = None
+    best_text = ""
+    best_data = None
+    group = None
+    lessons = []
+    group_row_bounds = None
+    pair_cells = []
+    rejected_posts = []
+
+    for candidate in candidates:
+        try:
+            image_response = requests.get(
+                candidate["photo_url"], headers=HEADERS, timeout=45
+            )
+            image_response.raise_for_status()
+            candidate_image = Image.open(
+                io.BytesIO(image_response.content)
+            ).convert("RGB")
+
+            enlarged = candidate_image.resize(
+                (candidate_image.width * 4, candidate_image.height * 4),
+                Image.Resampling.LANCZOS
+            )
+
+            candidate_gray = ImageOps.grayscale(enlarged)
+            candidate_gray = ImageOps.autocontrast(candidate_gray)
+            candidate_gray = ImageEnhance.Contrast(candidate_gray).enhance(1.5)
+            candidate_gray = candidate_gray.filter(ImageFilter.SHARPEN)
+
+            candidate_best_text = ""
+            candidate_best_data = None
+            candidate_best_score = -1
+
+            for psm in (6, 11):
+                data = pytesseract.image_to_data(
+                    candidate_gray,
+                    lang="rus+eng",
+                    config=f"--psm {psm}",
+                    output_type=Output.DICT
+                )
+                text = pytesseract.image_to_string(
+                    candidate_gray, lang="rus+eng", config=f"--psm {psm}"
+                )
+                score = sum(
+                    max(0, float(conf))
+                    for conf, word in zip(data["conf"], data["text"])
+                    if word.strip()
+                )
+                if score > candidate_best_score:
+                    candidate_best_score = score
+                    candidate_best_text = text
+                    candidate_best_data = data
+
+            candidate_group = (
+                find_group(candidate_best_data)
+                if candidate_best_data else None
+            )
+
+            if not candidate_group:
+                rejected_posts.append({
+                    "post_url": candidate["post_url"],
+                    "reason": "BAS-25 group label not found"
+                })
+                continue
+
+            candidate_lessons, candidate_row_bounds, candidate_cells = (
+                extract_bas25_lessons(candidate_gray, candidate_group)
+            )
+
+            # extract_bas25_lessons returns one diagnostic entry per detected
+            # timetable cell, including empty cells. Requiring at least four
+            # cells prevents ordinary news photos from being accepted.
+            if not candidate_row_bounds or len(candidate_cells) < 4:
+                rejected_posts.append({
+                    "post_url": candidate["post_url"],
+                    "reason": "BAS-25 label found, but timetable grid was not confirmed"
+                })
+                continue
+
+            found = candidate
+            original = candidate_image
+            gray = candidate_gray
+            best_text = candidate_best_text
+            best_data = candidate_best_data
+            group = candidate_group
+            lessons = candidate_lessons
+            group_row_bounds = candidate_row_bounds
+            pair_cells = candidate_cells
+            break
+
+        except Exception as error:
+            rejected_posts.append({
+                "post_url": candidate.get("post_url", URL),
+                "reason": f"Image/OCR check failed: {error}"
+            })
+            continue
+
+    if found is None:
+        raise RuntimeError(
+            "No valid BAS-25 timetable found. News/photo posts were skipped; "
+            "existing schedule.json was left unchanged. "
+            f"Checked {len(candidates)} candidate post(s)."
+        )
+
     found.pop("_sort", None)
-
-    image_response = requests.get(
-        found["photo_url"], headers=HEADERS, timeout=45
-    )
-    image_response.raise_for_status()
-
-    raw = image_response.content
-    original = Image.open(io.BytesIO(raw)).convert("RGB")
 
     Path("debug").mkdir(exist_ok=True)
     original.save("debug/source.jpg", quality=95)
 
-    enlarged = original.resize(
-        (original.width * 4, original.height * 4),
-        Image.Resampling.LANCZOS
-    )
-
-    gray = ImageOps.grayscale(enlarged)
-    gray = ImageOps.autocontrast(gray)
-    gray = ImageEnhance.Contrast(gray).enhance(1.5)
-    gray = gray.filter(ImageFilter.SHARPEN)
-
-    best_text = ""
-    best_data = None
-    best_score = -1
-
-    for psm in (6, 11):
-        data = pytesseract.image_to_data(
-            gray,
-            lang="rus+eng",
-            config=f"--psm {psm}",
-            output_type=Output.DICT
-        )
-
-        text = pytesseract.image_to_string(
-            gray, lang="rus+eng", config=f"--psm {psm}"
-        )
-
-        score = sum(
-            max(0, float(c))
-            for c, word in zip(data["conf"], data["text"])
-            if word.strip()
-        )
-
-        if score > best_score:
-            best_score = score
-            best_text = text
-            best_data = data
-
-
-    group = find_group(best_data) if best_data else None
-
     group_candidates = []
-
     if best_data:
         for word in get_words(best_data):
             if re.search(r"[А-ЯA-Z]{1,5}\d{1,2}", word["text"]):
                 if word["confidence"] >= 15:
                     group_candidates.append(word)
 
-    column_text = ""
-    column_words = []
     column_bounds = None
-
     if group:
-        left, right = find_column_bounds(
-            best_data, group, gray.width
-        )
-
+        left, right = find_column_bounds(best_data, group, gray.width)
         column_bounds = {
             "left": left,
             "right": right,
             "width": right - left
         }
-
-        crop = gray.crop((left, 0, right, gray.height))
-        crop.save("debug/bas25_column.png")
-        # Lesson OCR is performed per timetable cell below; do not OCR
-        # the narrow group-label strip as if it were the lesson column.
-        column_text = ""
-        column_words = []
+        gray.crop((left, 0, right, gray.height)).save(
+            "debug/bas25_column.png"
+        )
 
     gray.save("debug/processed.png")
-
-    lessons, group_row_bounds, pair_cells = ([], None, [])
-    if group:
-        lessons, group_row_bounds, pair_cells = extract_bas25_lessons(gray, group)
 
     # Manually checked against the published timetable photo for this date.
     if found["schedule_for"] == "2026-12-11":
@@ -516,19 +561,21 @@ def main():
         "schedule_for": found["schedule_for"],
         "posting_window_moscow": "20:30-22:00",
         "checked_at": datetime.now(timezone.utc).isoformat(),
-        "image_sha256": hashlib.sha256(raw).hexdigest(),
+        "image_sha256": hashlib.sha256(
+            requests.get(found["photo_url"], headers=HEADERS, timeout=45).content
+        ).hexdigest(),
         "image_size": list(original.size),
         "processed_size": list(gray.size),
         "group_detected": group is not None,
-        "group_coordinates": group,
         "column_bounds": column_bounds,
         "ocr_text": best_text,
-        "column_ocr": column_text,
-        "column_words": column_words,
+        "column_ocr": "",
+        "column_words": [],
         "group_row_bounds": group_row_bounds,
         "pair_cells": pair_cells,
         "lessons": lessons,
-        "status": "lessons_ready" if lessons else ("ocr_column_coordinates_ready" if column_words else "ocr_diagnostic_only")
+        "rejected_posts": rejected_posts,
+        "status": "lessons_ready" if lessons else "timetable_detected_no_lessons"
     }
 
     Path("schedule.json").write_text(
@@ -536,6 +583,8 @@ def main():
         encoding="utf-8"
     )
 
+    print("Accepted timetable post:", found["post_url"])
+    print("Rejected news/non-timetable posts:", len(rejected_posts))
     print("Group detected:", group is not None)
     print("Column bounds:", column_bounds)
     print("Image size:", original.size)
