@@ -3,6 +3,8 @@ name: Update schedule
 on:
   push:
     branches: [main]
+    paths-ignore:
+      - "schedule.json"
   workflow_dispatch:
   schedule:
     - cron: "*/5 * * * *"
@@ -10,9 +12,14 @@ on:
 permissions:
   contents: write
 
+concurrency:
+  group: update-schedule
+  cancel-in-progress: true
+
 jobs:
   update:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
