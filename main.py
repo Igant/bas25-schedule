@@ -249,7 +249,6 @@ def main():
             best_data = data
 
     group = find_group(best_data) if best_data else None
-
     group_candidates = []
 
 if best_data:
