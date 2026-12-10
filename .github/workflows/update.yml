@@ -26,6 +26,14 @@ jobs:
         run: pip install -r requirements.txt
       - name: Read latest Telegram photo
         run: python main.py
+      - name: Save timetable debug images
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: timetable-debug
+          path: debug/
+          if-no-files-found: ignore
+          retention-days: 3
       - name: Commit schedule data
         run: |
           git config user.name "github-actions[bot]"
