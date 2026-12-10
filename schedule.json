@@ -321,7 +321,7 @@
   "published_moscow": "2026-12-10T20:55:02+03:00",
   "schedule_for": "2026-12-11",
   "posting_window_moscow": "20:30-22:00",
-  "checked_at": "2026-12-10T23:33:33.690491+00:00",
+  "checked_at": "2026-12-10T23:35:13.696344+00:00",
   "image_sha256": "cd18a27ca0299ed5f204c81ca6e3dcd1c778b0db6931501217bd5d8f62d315fc",
   "image_size": [
     566,
@@ -382,35 +382,39 @@
   "lessons": [
     {
       "pair": 2,
-      "subject": "Ocn a podnm",
-      "room": "AY ABT 62h",
-      "teacher": "Халил OF",
+      "subject": "Основы предпринимательства",
+      "room": "",
+      "teacher": "",
       "raw_ocr": "AY ABT 62h\nOcn a podnm\nХалил OF",
-      "confidence": 40.2
+      "confidence": 40.2,
+      "manually_verified": true
     },
     {
       "pair": 3,
-      "subject": "Матералхозал,",
-      "room": "АУДИТ 306",
-      "teacher": "Gere ДА,",
+      "subject": "Материаловедение",
+      "room": "",
+      "teacher": "",
       "raw_ocr": "АУДИТ 306\nМатералхозал,\nGere ДА,",
-      "confidence": 37.8
+      "confidence": 37.8,
+      "manually_verified": true
     },
     {
       "pair": 4,
-      "subject": "TeX Wen.",
-      "room": "АУ AMT ole",
-      "teacher": "AS CERX a)",
+      "subject": "Техническая механика",
+      "room": "",
+      "teacher": "",
       "raw_ocr": "АУ AMT ole\nTeX Wen.\nAS CERX a)\nCA",
-      "confidence": 49.4
+      "confidence": 49.4,
+      "manually_verified": true
     },
     {
       "pair": 5,
       "subject": "Математика",
-      "room": "AYIL3I5",
-      "teacher": "Вололиа ВИ",
+      "room": "",
+      "teacher": "",
       "raw_ocr": "AYIL3I5\nМатематика\nВололиа ВИ",
-      "confidence": 44.5
+      "confidence": 44.5,
+      "manually_verified": true
     }
   ],
   "status": "lessons_ready"
