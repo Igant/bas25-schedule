@@ -10,7 +10,7 @@ w.backgroundColor = new Color("#15151B");
 w.setPadding(12, 14, 12, 14);
 
 try {
-  const req = new Request(DATA_URL);
+  const req = new Request(DATA_URL + "?v=" + Date.now());
   req.timeoutInterval = 20;
   const data = await req.loadJSON();
 
