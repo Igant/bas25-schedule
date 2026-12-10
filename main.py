@@ -250,6 +250,14 @@ def main():
 
     group = find_group(best_data) if best_data else None
 
+    group_candidates = []
+
+if best_data:
+    for word in get_words(best_data):
+        if re.search(r"[А-ЯA-Z]{1,5}\d{1,2}", word["text"]):
+            if word["confidence"] >= 15:
+                group_candidates.append(word)
+
     column_text = ""
     column_bounds = None
 
