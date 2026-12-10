@@ -16,23 +16,38 @@ from pytesseract import Output
 URL = "https://t.me/s/unitech_mo"
 HEADERS = {"User-Agent": "Mozilla/5.0"}
 
+
 def normalize(text):
     text = text.upper().replace("Ё", "Е")
     return re.sub(r"[^А-ЯA-Z0-9]", "", text)
 
-def find_group(data):
+
+def get_words(data):
     words = []
+
     for i, word in enumerate(data["text"]):
         if not word.strip():
             continue
+
+        try:
+            confidence = float(data["conf"][i])
+        except (ValueError, TypeError):
+            confidence = 0
+
         words.append({
             "text": normalize(word),
             "x": int(data["left"][i]),
             "y": int(data["top"][i]),
             "w": int(data["width"][i]),
             "h": int(data["height"][i]),
-            "confidence": float(data["conf"][i])
+            "confidence": confidence
         })
+
+    return words
+
+
+def find_group(data):
+    words = get_words(data)
 
     for word in words:
         if word["text"] in ("БАС25", "BAC25"):
@@ -42,30 +57,128 @@ def find_group(data):
     for a in words:
         if a["text"] not in ("БАС", "BAC"):
             continue
+
         for b in words:
             if b["text"] == "25" and abs(a["y"] - b["y"]) < 50:
+                left = min(a["x"], b["x"])
+                right = max(a["x"] + a["w"], b["x"] + b["w"])
+
                 return {
-                    "x": (a["x"] + b["x"] + b["w"]) // 2,
+                    "text": "БАС25",
+                    "x": left,
                     "y": min(a["y"], b["y"]),
-                    "confidence": min(a["confidence"], b["confidence"])
+                    "w": right - left,
+                    "h": max(a["h"], b["h"]),
+                    "confidence": min(
+                        a["confidence"], b["confidence"]
+                    )
                 }
+
     return None
 
-def main():
-    old = {}
-    if Path("schedule.json").exists():
-        try:
-            old = json.loads(Path("schedule.json").read_text(encoding="utf-8"))
-        except Exception:
-            pass
 
+def find_column_bounds(data, group, image_width):
+    words = get_words(data)
+
+    group_center = group["x"] + group.get("w", 0) // 2
+    group_y = group["y"] + group.get("h", 30) // 2
+
+    # Ищем другие надписи на той же строке,
+    # где расположен заголовок БАС-25.
+    nearby = []
+
+    for word in words:
+        if word["confidence"] < 15:
+            continue
+
+        if word["text"] in ("БАС25", "BAC25"):
+            continue
+
+        word_y = word["y"] + word["h"] // 2
+
+        if abs(word_y - group_y) > 100:
+            continue
+
+        if not re.search(r"[А-ЯA-Z0-9]", word["text"]):
+            continue
+
+        center = word["x"] + word["w"] // 2
+
+        if abs(center - group_center) < 100:
+            continue
+
+        nearby.append(center)
+
+    left_candidates = [
+        x for x in nearby if x < group_center
+    ]
+    right_candidates = [
+        x for x in nearby if x > group_center
+    ]
+
+    # Границы — середины между соседними заголовками.
+    if left_candidates:
+        left = (max(left_candidates) + group_center) // 2
+    else:
+        left = group_center - int(image_width * 0.12)
+
+    if right_candidates:
+        right = (min(right_candidates) + group_center) // 2
+    else:
+        right = group_center + int(image_width * 0.12)
+
+    left = max(0, left)
+    right = min(image_width, right)
+
+    # Защита от слишком узкого столбца.
+    if right - left < image_width * 0.08:
+        left = max(0, group_center - int(image_width * 0.12))
+        right = min(image_width, group_center + int(image_width * 0.12))
+
+    return left, right
+
+
+def recognize_column(crop):
+    best_text = ""
+    best_score = -1
+
+    for psm in (6, 11, 4):
+        data = pytesseract.image_to_data(
+            crop,
+            lang="rus+eng",
+            config=f"--psm {psm}",
+            output_type=Output.DICT
+        )
+
+        text = pytesseract.image_to_string(
+            crop,
+            lang="rus+eng",
+            config=f"--psm {psm}"
+        )
+
+        score = sum(
+            max(0, float(c))
+            for c, word in zip(data["conf"], data["text"])
+            if word.strip()
+        )
+
+        if score > best_score:
+            best_score = score
+            best_text = text
+
+    return best_text
+
+
+def main():
     response = requests.get(URL, headers=HEADERS, timeout=30)
     response.raise_for_status()
-    soup = BeautifulSoup(response.text, "html.parser")
 
+    soup = BeautifulSoup(response.text, "html.parser")
     found = None
+
     for msg in reversed(soup.select(".tgme_widget_message")):
         photo = msg.select_one(".tgme_widget_message_photo_wrap")
+
         if not photo:
             continue
 
@@ -73,6 +186,7 @@ def main():
             r"""url\(['"]?(.*?)['"]?\)""",
             photo.get("style", "")
         )
+
         if not match:
             continue
 
@@ -97,11 +211,11 @@ def main():
     raw = image_response.content
     original = Image.open(io.BytesIO(raw)).convert("RGB")
 
-    # Несколько вариантов обработки изображения
     enlarged = original.resize(
         (original.width * 4, original.height * 4),
         Image.Resampling.LANCZOS
     )
+
     gray = ImageOps.grayscale(enlarged)
     gray = ImageOps.autocontrast(gray)
     gray = ImageEnhance.Contrast(gray).enhance(1.5)
@@ -118,31 +232,43 @@ def main():
             config=f"--psm {psm}",
             output_type=Output.DICT
         )
+
         text = pytesseract.image_to_string(
             gray, lang="rus+eng", config=f"--psm {psm}"
         )
+
         score = sum(
             max(0, float(c))
             for c, word in zip(data["conf"], data["text"])
             if word.strip()
         )
+
         if score > best_score:
             best_score = score
             best_text = text
             best_data = data
 
     group = find_group(best_data) if best_data else None
+
     column_text = ""
+    column_bounds = None
 
     if group:
-        center = group["x"] + group.get("w", 0) // 2
-        # Сохраняем широкую диагностическую область.
-        left = max(0, center - int(gray.width * 0.12))
-        right = min(gray.width, center + int(gray.width * 0.12))
-        crop = gray.crop((left, group["y"], right, gray.height))
-        column_text = pytesseract.image_to_string(
-            crop, lang="rus+eng", config="--psm 6"
+        left, right = find_column_bounds(
+            best_data, group, gray.width
         )
+
+        column_bounds = {
+            "left": left,
+            "right": right,
+            "width": right - left
+        }
+
+        # Берём всю высоту фотографии:
+        # заголовок может находиться не сверху.
+        crop = gray.crop((left, 0, right, gray.height))
+
+        column_text = recognize_column(crop)
 
     payload = {
         "group": "БАС-25",
@@ -156,6 +282,7 @@ def main():
         "processed_size": list(gray.size),
         "group_detected": group is not None,
         "group_coordinates": group,
+        "column_bounds": column_bounds,
         "ocr_text": best_text,
         "column_ocr": column_text,
         "lessons": [],
@@ -166,8 +293,11 @@ def main():
         json.dumps(payload, ensure_ascii=False, indent=2),
         encoding="utf-8"
     )
+
     print("Group detected:", group is not None)
+    print("Column bounds:", column_bounds)
     print("Image size:", original.size)
+
 
 if __name__ == "__main__":
     main()
