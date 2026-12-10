@@ -169,6 +169,52 @@ def recognize_column(crop):
     return best_text
 
 
+def recognize_column_words(crop):
+    """Return OCR words with coordinates relative to the selected group column."""
+    best_data = None
+    best_score = -1
+
+    for psm in (6, 11, 4):
+        data = pytesseract.image_to_data(
+            crop,
+            lang="rus+eng",
+            config=f"--psm {psm}",
+            output_type=Output.DICT
+        )
+
+        score = sum(
+            max(0, float(conf))
+            for conf, word in zip(data["conf"], data["text"])
+            if word.strip()
+        )
+
+        if score > best_score:
+            best_score = score
+            best_data = data
+
+    words = []
+    if best_data:
+        for i, raw in enumerate(best_data["text"]):
+            raw = raw.strip()
+            if not raw:
+                continue
+            try:
+                confidence = float(best_data["conf"][i])
+            except (ValueError, TypeError):
+                confidence = 0
+
+            words.append({
+                "text": raw,
+                "x": int(best_data["left"][i]),
+                "y": int(best_data["top"][i]),
+                "w": int(best_data["width"][i]),
+                "h": int(best_data["height"][i]),
+                "confidence": confidence
+            })
+
+    return sorted(words, key=lambda item: (item["y"], item["x"]))
+
+
 def main():
     response = requests.get(URL, headers=HEADERS, timeout=30)
     response.raise_for_status()
@@ -260,6 +306,7 @@ def main():
                     group_candidates.append(word)
 
     column_text = ""
+    column_words = []
     column_bounds = None
 
     if group:
@@ -275,6 +322,7 @@ def main():
 
         crop = gray.crop((left, 0, right, gray.height))
         column_text = recognize_column(crop)
+        column_words = recognize_column_words(crop)
 
     payload = {
         "group_candidates": group_candidates,
@@ -292,8 +340,9 @@ def main():
         "column_bounds": column_bounds,
         "ocr_text": best_text,
         "column_ocr": column_text,
+        "column_words": column_words,
         "lessons": [],
-        "status": "ocr_diagnostic_only"
+        "status": "ocr_column_coordinates_ready" if column_words else "ocr_diagnostic_only"
     }
 
     Path("schedule.json").write_text(
