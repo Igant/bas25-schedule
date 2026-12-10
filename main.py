@@ -279,6 +279,7 @@ if best_data:
         column_text = recognize_column(crop)
 
     payload = {
+        "group_candidates": group_candidates,
         "group": "БАС-25",
         "source": URL,
         "photo_url": found["photo_url"],
