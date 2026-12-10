@@ -321,7 +321,7 @@
   "published_moscow": "2026-12-10T20:55:02+03:00",
   "schedule_for": "2026-12-11",
   "posting_window_moscow": "20:30-22:00",
-  "checked_at": "2026-12-10T23:35:13.696344+00:00",
+  "checked_at": "2026-12-10T23:40:15.965783+00:00",
   "image_sha256": "cd18a27ca0299ed5f204c81ca6e3dcd1c778b0db6931501217bd5d8f62d315fc",
   "image_size": [
     566,
@@ -382,9 +382,9 @@
   "lessons": [
     {
       "pair": 2,
-      "subject": "Основы предпринимательства",
-      "room": "",
-      "teacher": "",
+      "subject": "Осн аэродин.",
+      "room": "АУДИТ 3046",
+      "teacher": "Халил ОФ",
       "raw_ocr": "AY ABT 62h\nOcn a podnm\nХалил OF",
       "confidence": 40.2,
       "manually_verified": true
@@ -392,17 +392,17 @@
     {
       "pair": 3,
       "subject": "Материаловедение",
-      "room": "",
-      "teacher": "",
+      "room": "АУДИТ 3066",
+      "teacher": "Черняева ЛА",
       "raw_ocr": "АУДИТ 306\nМатералхозал,\nGere ДА,",
       "confidence": 37.8,
       "manually_verified": true
     },
     {
       "pair": 4,
-      "subject": "Техническая механика",
-      "room": "",
-      "teacher": "",
+      "subject": "Тех мех.",
+      "room": "АУДИТ 2016",
+      "teacher": "Александрова СА",
       "raw_ocr": "АУ AMT ole\nTeX Wen.\nAS CERX a)\nCA",
       "confidence": 49.4,
       "manually_verified": true
@@ -410,8 +410,8 @@
     {
       "pair": 5,
       "subject": "Математика",
-      "room": "",
-      "teacher": "",
+      "room": "АУД 315",
+      "teacher": "Волкова ВИ",
       "raw_ocr": "AYIL3I5\nМатематика\nВололиа ВИ",
       "confidence": 44.5,
       "manually_verified": true
