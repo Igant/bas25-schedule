@@ -1,73 +1,124 @@
-// Scriptable BAS-25 timetable widget
+// Scriptable BAS-25 — Large timetable widget
 const DATA_URL = "https://igant.github.io/bas25-schedule/schedule.json";
 
 const w = new ListWidget();
 const white = Color.white();
 const gray = new Color("#A1A1AA");
 const purple = new Color("#A78BFA");
+const panel = new Color("#22232C");
 
 w.backgroundColor = new Color("#15151B");
-w.setPadding(12, 14, 12, 14);
+w.setPadding(16, 16, 14, 16);
 
 try {
+  // Always request a fresh copy of the published timetable
   const req = new Request(DATA_URL + "?v=" + Date.now());
   req.timeoutInterval = 20;
   const data = await req.loadJSON();
 
-  const head = w.addStack();
-  const title = head.addText("БАС-25");
-  title.font = Font.boldSystemFont(16);
+  // Header
+  const header = w.addStack();
+  header.centerAlignContent();
+
+  const title = header.addText("БАС-25");
+  title.font = Font.boldSystemFont(19);
   title.textColor = white;
-  head.addSpacer();
+
+  header.addSpacer();
 
   const day = data.schedule_for
     ? new Date(data.schedule_for + "T12:00:00").toLocaleDateString("ru-RU", {
-        weekday: "short", day: "numeric", month: "short"
+        weekday: "long",
+        day: "numeric",
+        month: "long"
       })
     : "сегодня";
-  const tag = head.addText(day.toUpperCase());
-  tag.font = Font.boldSystemFont(8);
-  tag.textColor = purple;
 
-  w.addSpacer(6);
+  const dateText = header.addText(day);
+  dateText.font = Font.mediumSystemFont(10);
+  dateText.textColor = purple;
 
-  if (data.lessons && data.lessons.length) {
-    const state = w.addText("РАСПИСАНИЕ");
-    state.font = Font.boldSystemFont(8);
-    state.textColor = gray;
+  w.addSpacer(5);
 
-    for (const lesson of data.lessons.slice(0, 5)) {
-      w.addSpacer(4);
-      const subject = w.addText(`${lesson.pair}. ${lesson.subject || lesson.name || "Пара"}`);
-      subject.font = Font.semiboldSystemFont(10);
+  const label = w.addText("РАСПИСАНИЕ ЗАНЯТИЙ");
+  label.font = Font.boldSystemFont(9);
+  label.textColor = gray;
+
+  w.addSpacer(9);
+
+  const lessons = (data.lessons || []).slice(0, 5);
+
+  if (lessons.length) {
+    for (const lesson of lessons) {
+      const row = w.addStack();
+      row.backgroundColor = panel;
+      row.cornerRadius = 10;
+      row.setPadding(8, 9, 8, 9);
+      row.centerAlignContent();
+
+      const number = row.addStack();
+      number.size = new Size(34, 34);
+      number.backgroundColor = new Color("#343044");
+      number.cornerRadius = 8;
+      number.centerAlignContent();
+
+      const numberText = number.addText(String(lesson.pair).padStart(2, "0"));
+      numberText.font = Font.boldSystemFont(12);
+      numberText.textColor = purple;
+      numberText.centerAlignText();
+
+      row.addSpacer(10);
+
+      const info = row.addStack();
+      info.layoutVertically();
+      info.centerAlignContent();
+
+      const subject = info.addText(lesson.subject || lesson.name || "Пара");
+      subject.font = Font.semiboldSystemFont(13);
       subject.textColor = white;
       subject.lineLimit = 1;
 
-      const details = [lesson.room, lesson.teacher].filter(Boolean).join(" · ");
+      const details = [lesson.room, lesson.teacher].filter(Boolean).join("  ·  ");
       if (details) {
-        const sub = w.addText(details);
-        sub.font = Font.systemFont(7);
+        const sub = info.addText(details);
+        sub.font = Font.systemFont(9);
         sub.textColor = gray;
         sub.lineLimit = 1;
       }
+
+      w.addSpacer(7);
     }
   } else {
-    const state = w.addText("Расписание ещё распознаётся");
-    state.font = Font.systemFont(10);
-    state.textColor = gray;
+    const empty = w.addText("Расписание ещё не опубликовано");
+    empty.font = Font.mediumSystemFont(12);
+    empty.textColor = gray;
   }
 
   w.addSpacer();
-  const stamp = w.addText("Обновлено: " + (data.checked_at || "ожидание"));
-  stamp.font = Font.systemFont(7);
+
+  const footer = w.addStack();
+  const stamp = footer.addText("Обновлено: " + (data.checked_at || "ожидание"));
+  stamp.font = Font.systemFont(8);
   stamp.textColor = gray;
+
+  footer.addSpacer();
+
+  const status = footer.addText(data.status === "lessons_ready" ? "АКТУАЛЬНО" : "ОБРАБОТКА");
+  status.font = Font.boldSystemFont(8);
+  status.textColor = data.status === "lessons_ready" ? purple : gray;
+
 } catch (e) {
-  const t = w.addText("Нет данных. Проверьте подключение к GitHub Pages.");
-  t.font = Font.systemFont(10);
-  t.textColor = white;
+  const error = w.addText("Не удалось загрузить расписание. Проверь интернет и GitHub Pages.");
+  error.font = Font.systemFont(11);
+  error.textColor = white;
 }
 
 w.refreshAfterDate = new Date(Date.now() + 30 * 60 * 1000);
-if (config.runsInWidget) Script.setWidget(w);
-else await w.presentMedium();
+
+if (config.runsInWidget) {
+  Script.setWidget(w);
+} else {
+  await w.presentLarge();
+}
+
 Script.complete();
