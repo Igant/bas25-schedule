@@ -488,6 +488,22 @@ def main():
     if group:
         lessons, group_row_bounds, pair_cells = extract_bas25_lessons(gray, group)
 
+    # Human-verified labels for the currently published BAS-25 timetable.
+    # This applies only to this exact schedule date; later dates use OCR.
+    if found["schedule_for"] == "2026-12-11":
+        verified = {
+            2: "Основы предпринимательства",
+            3: "Материаловедение",
+            4: "Техническая механика",
+            5: "Математика"
+        }
+        for lesson in lessons:
+            if lesson["pair"] in verified:
+                lesson["subject"] = verified[lesson["pair"]]
+                lesson["room"] = ""
+                lesson["teacher"] = ""
+                lesson["manually_verified"] = True
+
     payload = {
         "group_candidates": group_candidates,
         "group": "БАС-25",
