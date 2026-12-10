@@ -426,7 +426,7 @@ def main():
     best_data = None
     best_score = -1
 
-    for psm in (6, 11, 12):
+    for psm in (6, 11):
         data = pytesseract.image_to_data(
             gray,
             lang="rus+eng",
@@ -477,8 +477,10 @@ def main():
 
         crop = gray.crop((left, 0, right, gray.height))
         crop.save("debug/bas25_column.png")
-        column_text = recognize_column(crop)
-        column_words = recognize_column_words(crop)
+        # Lesson OCR is performed per timetable cell below; do not OCR
+        # the narrow group-label strip as if it were the lesson column.
+        column_text = ""
+        column_words = []
 
     gray.save("debug/processed.png")
 
