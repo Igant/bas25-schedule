@@ -3,8 +3,9 @@ import io
 import re
 import json
 import hashlib
-from datetime import datetime, timezone
+from datetime import datetime, timezone, timedelta
 from pathlib import Path
+from zoneinfo import ZoneInfo
 from urllib.parse import urljoin
 
 import requests
@@ -15,6 +16,9 @@ from pytesseract import Output
 
 URL = "https://t.me/s/unitech_mo"
 HEADERS = {"User-Agent": "Mozilla/5.0"}
+MOSCOW = ZoneInfo("Europe/Moscow")
+POST_WINDOW_START = (20, 30)
+POST_WINDOW_END = (22, 0)
 
 
 def normalize(text):
@@ -220,34 +224,54 @@ def main():
     response.raise_for_status()
 
     soup = BeautifulSoup(response.text, "html.parser")
-    found = None
+    candidates = []
 
-    for msg in reversed(soup.select(".tgme_widget_message")):
+    for msg in soup.select(".tgme_widget_message"):
         photo = msg.select_one(".tgme_widget_message_photo_wrap")
+        time_el = msg.select_one("time")
 
-        if not photo:
+        if not photo or not time_el or not time_el.get("datetime"):
             continue
 
         match = re.search(
             r"""url\(['"]?(.*?)['"]?\)""",
             photo.get("style", "")
         )
-
         if not match:
             continue
 
-        time_el = msg.select_one("time")
+        try:
+            published_utc = datetime.fromisoformat(
+                time_el["datetime"].replace("Z", "+00:00")
+            )
+            published_moscow = published_utc.astimezone(MOSCOW)
+        except (ValueError, TypeError):
+            continue
+
+        minutes = published_moscow.hour * 60 + published_moscow.minute
+        start_minutes = POST_WINDOW_START[0] * 60 + POST_WINDOW_START[1]
+        end_minutes = POST_WINDOW_END[0] * 60 + POST_WINDOW_END[1]
+
+        if not (start_minutes <= minutes <= end_minutes):
+            continue
+
         link_el = msg.select_one(".tgme_widget_message_date")
-
-        found = {
+        candidates.append({
             "photo_url": urljoin(URL, match.group(1)),
-            "published_at": time_el.get("datetime") if time_el else None,
-            "post_url": urljoin(URL, link_el.get("href")) if link_el else URL
-        }
-        break
+            "published_at": published_utc.isoformat(),
+            "published_moscow": published_moscow.isoformat(),
+            "schedule_for": (published_moscow.date() + timedelta(days=1)).isoformat(),
+            "post_url": urljoin(URL, link_el.get("href")) if link_el else URL,
+            "_sort": published_utc
+        })
 
-    if not found:
-        raise RuntimeError("Telegram photo not found")
+    if not candidates:
+        raise RuntimeError(
+            "No timetable photo found in the 20:30-22:00 Moscow posting window"
+        )
+
+    found = max(candidates, key=lambda item: item["_sort"])
+    found.pop("_sort", None)
 
     image_response = requests.get(
         found["photo_url"], headers=HEADERS, timeout=45
@@ -331,6 +355,9 @@ def main():
         "photo_url": found["photo_url"],
         "post_url": found["post_url"],
         "published_at": found["published_at"],
+        "published_moscow": found["published_moscow"],
+        "schedule_for": found["schedule_for"],
+        "posting_window_moscow": "20:30-22:00",
         "checked_at": datetime.now(timezone.utc).isoformat(),
         "image_sha256": hashlib.sha256(raw).hexdigest(),
         "image_size": list(original.size),
