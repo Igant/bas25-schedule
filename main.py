@@ -10,7 +10,8 @@ from urllib.parse import urljoin
 
 import requests
 from bs4 import BeautifulSoup
-from PIL import Image, ImageOps, ImageEnhance, ImageFilter, ImageStat
+from PIL import Image, ImageOps, ImageEnhance, ImageFilter
+import numpy as np
 import pytesseract
 from pytesseract import Output
 
@@ -248,10 +249,8 @@ def extract_bas25_lessons(gray, group):
     # Find horizontal table rules around the BAS-25 label.
     y_start = max(0, group_center_y - 260)
     y_end = min(height, group_center_y + 260)
-    row_means = [
-        ImageStat.Stat(gray.crop((0, y, width, y + 1))).mean[0]
-        for y in range(y_start, y_end)
-    ]
+    pixels = np.asarray(gray)
+    row_means = pixels[y_start:y_end, :].mean(axis=1).tolist()
     horizontal = [
         y_start + y for y in grouped_lines(row_means, 125)
     ]
@@ -265,10 +264,7 @@ def extract_bas25_lessons(gray, group):
 
     # Find the right edge of the BAS-25 label cell and the five pair columns.
     x_start = min(width - 1, group_right + 4)
-    col_means = [
-        ImageStat.Stat(gray.crop((x, 0, x + 1, height))).mean[0]
-        for x in range(x_start, width)
-    ]
+    col_means = pixels[:, x_start:].mean(axis=0).tolist()
     vertical = [
         x_start + x for x in grouped_lines(col_means, 150)
     ]
