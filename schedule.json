@@ -1,10 +1,324 @@
 {
+  "group_candidates": [
+    {
+      "text": "МЭП26",
+      "x": 60,
+      "y": 328,
+      "w": 170,
+      "h": 35,
+      "confidence": 73.0
+    },
+    {
+      "text": "УК26",
+      "x": 61,
+      "y": 436,
+      "w": 124,
+      "h": 34,
+      "confidence": 92.0
+    },
+    {
+      "text": "MODIT25",
+      "x": 1028,
+      "y": 431,
+      "w": 171,
+      "h": 45,
+      "confidence": 45.0
+    },
+    {
+      "text": "AYIL413",
+      "x": 288,
+      "y": 520,
+      "w": 105,
+      "h": 24,
+      "confidence": 21.0
+    },
+    {
+      "text": "АУДИГ156",
+      "x": 1447,
+      "y": 519,
+      "w": 163,
+      "h": 22,
+      "confidence": 30.0
+    },
+    {
+      "text": "А126",
+      "x": 92,
+      "y": 543,
+      "w": 116,
+      "h": 34,
+      "confidence": 89.0
+    },
+    {
+      "text": "ЛУДДИТ2056",
+      "x": 262,
+      "y": 636,
+      "w": 158,
+      "h": 23,
+      "confidence": 35.0
+    },
+    {
+      "text": "JMIT205",
+      "x": 1499,
+      "y": 632,
+      "w": 98,
+      "h": 34,
+      "confidence": 28.0
+    },
+    {
+      "text": "ИС26",
+      "x": 60,
+      "y": 1014,
+      "w": 126,
+      "h": 34,
+      "confidence": 89.0
+    },
+    {
+      "text": "БТС126",
+      "x": 60,
+      "y": 1130,
+      "w": 172,
+      "h": 34,
+      "confidence": 39.0
+    },
+    {
+      "text": "BTC226",
+      "x": 60,
+      "y": 1247,
+      "w": 172,
+      "h": 33,
+      "confidence": 75.0
+    },
+    {
+      "text": "AYIUIT2056",
+      "x": 664,
+      "y": 1339,
+      "w": 157,
+      "h": 24,
+      "confidence": 23.0
+    },
+    {
+      "text": "BTC326",
+      "x": 59,
+      "y": 1358,
+      "w": 173,
+      "h": 44,
+      "confidence": 78.0
+    },
+    {
+      "text": "AYJIT20",
+      "x": 669,
+      "y": 1455,
+      "w": 143,
+      "h": 23,
+      "confidence": 30.0
+    },
+    {
+      "text": "S251",
+      "x": 1753,
+      "y": 1456,
+      "w": 57,
+      "h": 20,
+      "confidence": 40.0
+    },
+    {
+      "text": "ЭКТ26",
+      "x": 59,
+      "y": 1480,
+      "w": 154,
+      "h": 37,
+      "confidence": 65.0
+    },
+    {
+      "text": "ЛУД0Т",
+      "x": 288,
+      "y": 1571,
+      "w": 107,
+      "h": 25,
+      "confidence": 23.0
+    },
+    {
+      "text": "АУЛИТМ6",
+      "x": 1456,
+      "y": 1558,
+      "w": 145,
+      "h": 37,
+      "confidence": 15.0
+    },
+    {
+      "text": "ЮЗ25",
+      "x": 1028,
+      "y": 1598,
+      "w": 133,
+      "h": 34,
+      "confidence": 63.0
+    },
+    {
+      "text": "АУЛИТЛ05",
+      "x": 1456,
+      "y": 1689,
+      "w": 141,
+      "h": 24,
+      "confidence": 35.0
+    },
+    {
+      "text": "АУДИТ04",
+      "x": 475,
+      "y": 2056,
+      "w": 143,
+      "h": 23,
+      "confidence": 43.0
+    },
+    {
+      "text": "ЛУДИТ201",
+      "x": 1859,
+      "y": 2056,
+      "w": 142,
+      "h": 24,
+      "confidence": 33.0
+    },
+    {
+      "text": "HC125",
+      "x": 1028,
+      "y": 2076,
+      "w": 150,
+      "h": 45,
+      "confidence": 89.0
+    },
+    {
+      "text": "AYJL421",
+      "x": 288,
+      "y": 2164,
+      "w": 104,
+      "h": 25,
+      "confidence": 23.0
+    },
+    {
+      "text": "ASFA10",
+      "x": 495,
+      "y": 2164,
+      "w": 105,
+      "h": 25,
+      "confidence": 28.0
+    },
+    {
+      "text": "HC225",
+      "x": 1028,
+      "y": 2187,
+      "w": 149,
+      "h": 42,
+      "confidence": 87.0
+    },
+    {
+      "text": "АУД421",
+      "x": 688,
+      "y": 2272,
+      "w": 104,
+      "h": 35,
+      "confidence": 51.0
+    },
+    {
+      "text": "TC225",
+      "x": 1119,
+      "y": 2418,
+      "w": 82,
+      "h": 33,
+      "confidence": 29.0
+    },
+    {
+      "text": "M406",
+      "x": 1523,
+      "y": 2505,
+      "w": 63,
+      "h": 34,
+      "confidence": 60.0
+    },
+    {
+      "text": "BTC3245",
+      "x": 1028,
+      "y": 2528,
+      "w": 173,
+      "h": 44,
+      "confidence": 68.0
+    },
+    {
+      "text": "ALIK9401",
+      "x": 1464,
+      "y": 2532,
+      "w": 128,
+      "h": 37,
+      "confidence": 22.0
+    },
+    {
+      "text": "BTC425",
+      "x": 1028,
+      "y": 2639,
+      "w": 173,
+      "h": 44,
+      "confidence": 89.0
+    },
+    {
+      "text": "MJIK0401",
+      "x": 1867,
+      "y": 2648,
+      "w": 126,
+      "h": 24,
+      "confidence": 45.0
+    },
+    {
+      "text": "АУДИТА15",
+      "x": 271,
+      "y": 2724,
+      "w": 141,
+      "h": 35,
+      "confidence": 20.0
+    },
+    {
+      "text": "АУДИТ316",
+      "x": 1660,
+      "y": 2728,
+      "w": 145,
+      "h": 25,
+      "confidence": 47.0
+    },
+    {
+      "text": "БАС26",
+      "x": 60,
+      "y": 2752,
+      "w": 153,
+      "h": 36,
+      "confidence": 91.0
+    },
+    {
+      "text": "АУЛИТ313",
+      "x": 1456,
+      "y": 2839,
+      "w": 140,
+      "h": 22,
+      "confidence": 67.0
+    },
+    {
+      "text": "АТ26",
+      "x": 60,
+      "y": 2863,
+      "w": 121,
+      "h": 36,
+      "confidence": 89.0
+    },
+    {
+      "text": "БАС25",
+      "x": 1029,
+      "y": 2980,
+      "w": 152,
+      "h": 36,
+      "confidence": 91.0
+    }
+  ],
   "group": "БАС-25",
   "source": "https://t.me/s/unitech_mo",
   "photo_url": "https://cdn4.telesco.pe/file/oJXPCq0ilwKnYyTt1CbplswN7FbruVvEOb5NAYeVfSnJ4HQgRaxJvNTPNRyLXR43R9upuHM9ehSS8rLVqPP1p3aZ5NJGqeXWz6JFXkgsGlJBe0iBQIiS5L5nND7hiqLMeW4EsQWsbrHG9H43mLiqdFZLj6f8b4kTdDLiojShSLjONFi6XC0gPcXlCyyj4cF4-6oEN5Zro_V7jR3-szb9OccR5AdrzdbVsiXwfitSmsK2ZePkwKYWX2TQa94CQWPDNgU0_PzsoKxwUVWVTfTBXvbZxDPpA3i1kCCqiDtsPRENDr2xraJQQePik_g0oBGAYiqc2aa3hOHkJeNAf86rlQ.jpg",
   "post_url": "https://t.me/unitech_mo/19302",
   "published_at": "2026-12-10T17:55:02+00:00",
-  "checked_at": "2026-12-10T22:34:51.921816+00:00",
+  "checked_at": "2026-12-10T22:50:52.872737+00:00",
   "image_sha256": "cd18a27ca0299ed5f204c81ca6e3dcd1c778b0db6931501217bd5d8f62d315fc",
   "image_size": [
     566,
