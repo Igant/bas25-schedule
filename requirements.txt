@@ -1,1 +1,4 @@
-requests\nbeautifulsoup4\npillow\npytesseract\n
+requests==2.32.3
+beautifulsoup4==4.12.3
+pytesseract==0.3.13
+Pillow==11.0.0
