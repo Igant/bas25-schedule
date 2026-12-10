@@ -1,5 +1,5 @@
 // Scriptable BAS-25. Set DATA_URL after enabling GitHub Pages.
-const DATA_URL = "https://YOUR-USERNAME.github.io/bas25-schedule/schedule.json";
+const DATA_URL = "https://igant.github.io/bas25-schedule/schedule.json";
 const w = new ListWidget();
 const white = Color.white(), gray = new Color("#A1A1AA"), purple = new Color("#A78BFA");
 w.backgroundColor = new Color("#15151B");
