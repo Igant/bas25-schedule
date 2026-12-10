@@ -248,14 +248,16 @@ def main():
             best_text = text
             best_data = data
 
+
     group = find_group(best_data) if best_data else None
+
     group_candidates = []
 
-if best_data:
-    for word in get_words(best_data):
-        if re.search(r"[А-ЯA-Z]{1,5}\d{1,2}", word["text"]):
-            if word["confidence"] >= 15:
-                group_candidates.append(word)
+    if best_data:
+        for word in get_words(best_data):
+            if re.search(r"[А-ЯA-Z]{1,5}\d{1,2}", word["text"]):
+                if word["confidence"] >= 15:
+                    group_candidates.append(word)
 
     column_text = ""
     column_bounds = None
@@ -271,10 +273,7 @@ if best_data:
             "width": right - left
         }
 
-        # Берём всю высоту фотографии:
-        # заголовок может находиться не сверху.
         crop = gray.crop((left, 0, right, gray.height))
-
         column_text = recognize_column(crop)
 
     payload = {
@@ -309,3 +308,4 @@ if best_data:
 
 if __name__ == "__main__":
     main()
+
