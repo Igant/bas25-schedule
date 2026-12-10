@@ -10,7 +10,7 @@ from urllib.parse import urljoin
 
 import requests
 from bs4 import BeautifulSoup
-from PIL import Image, ImageOps, ImageEnhance, ImageFilter
+from PIL import Image, ImageOps, ImageEnhance, ImageFilter, ImageStat
 import pytesseract
 from pytesseract import Output
 
@@ -219,6 +219,138 @@ def recognize_column_words(crop):
     return sorted(words, key=lambda item: (item["y"], item["x"]))
 
 
+
+def grouped_lines(values, threshold):
+    """Group adjacent dark projection coordinates into line centers."""
+    indexes = [i for i, value in enumerate(values) if value < threshold]
+    groups = []
+    for index in indexes:
+        if not groups or index > groups[-1][-1] + 1:
+            groups.append([index])
+        else:
+            groups[-1].append(index)
+    return [
+        int(round(sum(group) / len(group)))
+        for group in groups
+        if len(group) >= 2
+    ]
+
+
+def extract_bas25_lessons(gray, group):
+    """
+    The timetable has group names in a middle column. BAS-25's lessons
+    are in the five cells to the RIGHT of its group-name cell.
+    """
+    width, height = gray.size
+    group_right = group["x"] + group.get("w", 0)
+    group_center_y = group["y"] + group.get("h", 30) // 2
+
+    # Find horizontal table rules around the BAS-25 label.
+    y_start = max(0, group_center_y - 260)
+    y_end = min(height, group_center_y + 260)
+    row_means = [
+        ImageStat.Stat(gray.crop((0, y, width, y + 1))).mean[0]
+        for y in range(y_start, y_end)
+    ]
+    horizontal = [
+        y_start + y for y in grouped_lines(row_means, 125)
+    ]
+    above = [y for y in horizontal if y < group_center_y]
+    below = [y for y in horizontal if y > group_center_y]
+    if not above or not below:
+        return [], None, []
+
+    row_top = max(above)
+    row_bottom = min(below)
+
+    # Find the right edge of the BAS-25 label cell and the five pair columns.
+    x_start = min(width - 1, group_right + 4)
+    col_means = [
+        ImageStat.Stat(gray.crop((x, 0, x + 1, height))).mean[0]
+        for x in range(x_start, width)
+    ]
+    vertical = [
+        x_start + x for x in grouped_lines(col_means, 150)
+    ]
+    edges = [x for x in vertical if x >= x_start]
+    if len(edges) < 6:
+        return [], {"top": row_top, "bottom": row_bottom}, edges
+
+    edges = edges[:6]
+    lessons = []
+    cell_debug = []
+
+    for pair, (left, right) in enumerate(zip(edges[:-1], edges[1:]), start=1):
+        cell = gray.crop((
+            min(width, left + 6),
+            min(height, row_top + 6),
+            max(0, right - 6),
+            max(0, row_bottom - 6)
+        ))
+        if cell.width < 20 or cell.height < 20:
+            continue
+
+        # Upscale small timetable cells before OCR.
+        cell = cell.resize(
+            (cell.width * 2, cell.height * 2),
+            Image.Resampling.LANCZOS
+        )
+
+        best_text = ""
+        best_score = -1
+        best_avg = 0
+        for psm in (6, 11):
+            data = pytesseract.image_to_data(
+                cell, lang="rus+eng", config=f"--psm {psm}",
+                output_type=Output.DICT
+            )
+            text = pytesseract.image_to_string(
+                cell, lang="rus+eng", config=f"--psm {psm}"
+            ).strip()
+            confidences = []
+            for raw_conf, word in zip(data["conf"], data["text"]):
+                if not word.strip():
+                    continue
+                try:
+                    value = float(raw_conf)
+                except (ValueError, TypeError):
+                    value = 0
+                if value >= 0:
+                    confidences.append(value)
+            score = sum(confidences)
+            average = round(sum(confidences) / len(confidences), 1) if confidences else 0
+            if score > best_score:
+                best_score = score
+                best_text = text
+                best_avg = average
+
+        lines = [line.strip() for line in best_text.splitlines() if line.strip()]
+        if not lines:
+            cell_debug.append({"pair": pair, "text": "", "confidence": 0})
+            continue
+
+        # Table cells are usually: room/code, subject, teacher.
+        room = lines[0]
+        subject = lines[1] if len(lines) >= 2 else lines[0]
+        teacher = lines[2] if len(lines) >= 3 else ""
+
+        lessons.append({
+            "pair": pair,
+            "subject": subject,
+            "room": room,
+            "teacher": teacher,
+            "raw_ocr": best_text,
+            "confidence": best_avg
+        })
+        cell_debug.append({
+            "pair": pair,
+            "text": best_text,
+            "confidence": best_avg
+        })
+
+    return lessons, {"top": row_top, "bottom": row_bottom}, cell_debug
+
+
 def main():
     response = requests.get(URL, headers=HEADERS, timeout=30)
     response.raise_for_status()
@@ -354,6 +486,10 @@ def main():
 
     gray.save("debug/processed.png")
 
+    lessons, group_row_bounds, pair_cells = ([], None, [])
+    if group:
+        lessons, group_row_bounds, pair_cells = extract_bas25_lessons(gray, group)
+
     payload = {
         "group_candidates": group_candidates,
         "group": "БАС-25",
@@ -374,8 +510,10 @@ def main():
         "ocr_text": best_text,
         "column_ocr": column_text,
         "column_words": column_words,
-        "lessons": [],
-        "status": "ocr_column_coordinates_ready" if column_words else "ocr_diagnostic_only"
+        "group_row_bounds": group_row_bounds,
+        "pair_cells": pair_cells,
+        "lessons": lessons,
+        "status": "lessons_ready" if lessons else ("ocr_column_coordinates_ready" if column_words else "ocr_diagnostic_only")
     }
 
     Path("schedule.json").write_text(
