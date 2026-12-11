@@ -26,13 +26,31 @@ if mode == "health":
     from datetime import datetime, timezone
     with open("schedule.json", encoding="utf-8") as file:
         schedule = json.load(file)
-    checked = datetime.now(timezone.utc).strftime("%d.%m.%Y %H:%M UTC")
-    send(
-        "🟢 БАС-25: автоматическая проверка прошла успешно.\\n"
-        "GitHub Actions запустился, данные расписания доступны, Telegram-бот отвечает.\\n"
-        f"Последнее расписание: {schedule.get('schedule_for', 'дата не указана')}\\n"
-        f"Проверено: {checked}"
+    runs_response = requests.get(
+        "https://api.github.com/repos/Igant/bas25-schedule/actions/workflows/update.yml/runs?per_page=1",
+        headers={"Accept": "application/vnd.github+json"},
+        timeout=20
     )
+    runs_response.raise_for_status()
+    runs = runs_response.json().get("workflow_runs", [])
+    if not runs:
+        raise RuntimeError("No timetable update workflow runs found")
+    latest = runs[0]
+    checked = datetime.now(timezone.utc).strftime("%d.%m.%Y %H:%M UTC")
+    if latest.get("status") == "completed" and latest.get("conclusion") == "success":
+        status = "🟢 Основной мониторинг расписания: работает (последний запуск успешен)."
+    elif latest.get("status") in ("queued", "in_progress", "pending"):
+        status = "🟡 Основной мониторинг расписания сейчас выполняется."
+    else:
+        status = "🔴 В последнем запуске основного мониторинга ошибка: " + str(latest.get("conclusion") or latest.get("status"))
+    send("\n".join([
+        "Проверка БАС-25",
+        status,
+        "GitHub Actions и файл расписания доступны.",
+        f"Последнее расписание: {schedule.get('schedule_for', 'дата не указана')}",
+        f"Проверено: {checked}",
+        latest.get("html_url", "")
+    ]))
 elif mode == "test":
     send("🧪 Тест уведомлений БАС-25 прошёл! Бот подключён и может присылать обновления расписания и ошибки.")
 elif mode == "success":
