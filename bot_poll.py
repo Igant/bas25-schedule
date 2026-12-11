@@ -12,6 +12,17 @@ TG = f"https://api.telegram.org/bot{TOKEN}"
 GH = "https://api.github.com/repos/Igant/bas25-schedule"
 MOSCOW = ZoneInfo("Europe/Moscow")
 OFFSET_FILE = "telegram_offset.json"
+CHECK_BUTTON = "🔄 Проверить"
+REPLY_KEYBOARD = json.dumps({
+    "keyboard": [[{"text": CHECK_BUTTON}]],
+    "resize_keyboard": True,
+    "is_persistent": True,
+    "input_field_placeholder": "Нажми «Проверить» или введи /check",
+}, ensure_ascii=False)
+COMMANDS = json.dumps([
+    {"command": "check", "description": "Проверить состояние расписания"},
+    {"command": "start", "description": "Открыть меню бота"},
+], ensure_ascii=False)
 
 def gh(path):
     r = requests.get(f"{GH}/{path}", headers={"Accept": "application/vnd.github+json"}, timeout=20)
@@ -143,6 +154,17 @@ def get_report():
         "updated": updated, "checked": checked,
     }
 
+def setup_bot_menu():
+    # Register slash commands so Telegram shows them after the user types "/".
+    telegram("setMyCommands", {"commands": COMMANDS})
+
+def send_welcome(chat_id):
+    telegram("sendMessage", {
+        "chat_id": chat_id,
+        "text": "БАС-25 — мониторинг расписания\\n\\nНажми кнопку «🔄 Проверить» под строкой ввода или используй команду /check.",
+        "reply_markup": REPLY_KEYBOARD,
+    })
+
 def send_report(chat_id):
     report = get_report()
     image = make_card(report)
@@ -156,7 +178,7 @@ def send_report(chat_id):
         f"Последнее обновление: {report['updated']}\n"
         f"Проверено: {report['checked']}"
     )
-    telegram("sendPhoto", {"chat_id": chat_id, "caption": caption}, {"photo": ("bas25-status.png", buf, "image/png")})
+    telegram("sendPhoto", {"chat_id": chat_id, "caption": caption, "reply_markup": REPLY_KEYBOARD}, {"photo": ("bas25-status.png", buf, "image/png")})
 
 def main():
     try:
@@ -165,14 +187,22 @@ def main():
     except FileNotFoundError:
         offset = 0
 
+    setup_bot_menu()
     updates = telegram("getUpdates", {"offset": offset, "timeout": 0, "allowed_updates": json.dumps(["message"])})["result"]
     next_offset = offset
     for update in updates:
         next_offset = max(next_offset, int(update["update_id"]) + 1)
         message = update.get("message", {})
         chat = message.get("chat", {})
-        text = (message.get("text") or "").strip().casefold()
-        if str(chat.get("id", "")) == CHAT_ID and text == "проверка":
+        text = (message.get("text") or "").strip()
+        normalized = text.casefold()
+        if str(chat.get("id", "")) != CHAT_ID:
+            continue
+
+        command = normalized.split()[0].split("@")[0] if normalized else ""
+        if command == "/start":
+            send_welcome(chat["id"])
+        elif command == "/check" or normalized == CHECK_BUTTON.casefold():
             send_report(chat["id"])
 
     with open(OFFSET_FILE, "w", encoding="utf-8") as f:
