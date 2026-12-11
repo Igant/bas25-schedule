@@ -66,8 +66,12 @@ if mode == "health":
                     # No data change is not a failure; the workflow still completed.
                     commit_ok = run_ok
                     commit_label = "🟢 работает (изменений не было)"
-                else:
+                elif step.get("conclusion") in ("failure", "cancelled", "timed_out", "action_required"):
                     commit_label = "🔴 ошибка"
+                elif step.get("conclusion") is None and run_busy:
+                    commit_label = "🟡 ожидает завершения обновления"
+                else:
+                    commit_label = "🟡 статус пока не определён"
                 break
 
     # Read the actual latest commit timestamp for schedule.json.
