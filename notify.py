@@ -21,7 +21,9 @@ def send(text):
 
 mode = sys.argv[1] if len(sys.argv) > 1 else "error"
 
-if mode == "success":
+if mode == "test":
+    send("🧪 Тест уведомлений БАС-25 прошёл! Бот подключён и может присылать обновления расписания и ошибки.")
+elif mode == "success":
     import json
     with open("schedule.json", encoding="utf-8") as file:
         schedule = json.load(file)
