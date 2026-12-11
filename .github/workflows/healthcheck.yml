@@ -1,12 +1,6 @@
 name: BAS-25 health check
 
 on:
-  push:
-    paths:
-      - ".github/workflows/healthcheck.yml"
-      - "notify.py"
-  schedule:
-    - cron: "0 */3 * * *"
   workflow_dispatch:
 
 permissions:
@@ -29,15 +23,13 @@ jobs:
         run: pip install requests
       - name: Send health status
         env:
-          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
-          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          TELEGRAM_BOT_TOKEN: \${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: \${{ secrets.TELEGRAM_CHAT_ID }}
         run: python notify.py health
       - name: Report health-check failure
         if: failure()
         continue-on-error: true
         env:
-          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
-          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          TELEGRAM_BOT_TOKEN: \${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: \${{ secrets.TELEGRAM_CHAT_ID }}
         run: python notify.py error
-
-# Manual health-check trigger: 2026-12-11
