@@ -196,10 +196,13 @@ def main():
         chat = message.get("chat", {})
         text = (message.get("text") or "").strip()
         normalized = text.casefold()
-        if str(chat.get("id", "")) != CHAT_ID:
+        # Accept commands only in private chats. The configured CHAT_ID can
+        # differ from the private chat ID, which previously caused /start to be ignored.
+        if chat.get("type") != "private":
             continue
 
         command = normalized.split()[0].split("@")[0] if normalized else ""
+        print(f"Received private command: {command or '[non-command]'}")
         if command == "/start":
             send_welcome(chat["id"])
         elif command == "/check" or normalized == CHECK_BUTTON.casefold():
