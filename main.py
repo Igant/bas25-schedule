@@ -614,7 +614,7 @@ def main():
 
     output_path = Path(__import__("os").environ.get("GITHUB_OUTPUT", "/dev/null"))
     with output_path.open("a", encoding="utf-8") as output_file:
-        output_file.write(f"schedule_changed={'true' if schedule_changed else 'false'}\\n")
+        output_file.write(f"schedule_changed={'true' if schedule_changed else 'false'}\n")
 
     print("Accepted timetable post:", found["post_url"])
     print("Rejected news/non-timetable posts:", len(rejected_posts))
