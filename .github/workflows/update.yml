@@ -32,7 +32,22 @@ jobs:
       - name: Install dependencies
         run: pip install -r requirements.txt
       - name: Read latest Telegram photo
+        id: schedule
         run: python main.py
+      - name: Notify about schedule update
+        if: success() && steps.schedule.outputs.schedule_changed == 'true'
+        continue-on-error: true
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: python notify.py success
+      - name: Notify about workflow error
+        if: failure()
+        continue-on-error: true
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: python notify.py error
       - name: Save timetable debug images
         if: always()
         uses: actions/upload-artifact@v4
@@ -42,6 +57,7 @@ jobs:
           if-no-files-found: ignore
           retention-days: 3
       - name: Commit schedule data
+        if: success()
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
