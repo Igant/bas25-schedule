@@ -1,6 +1,11 @@
 name: BAS-25 Telegram bot (GitHub polling)
 
 on:
+  push:
+    branches: [main]
+    paths:
+      - "bot_poll.py"
+      - ".github/workflows/bot-poll.yml"
   schedule:
     - cron: "*/5 * * * *"
   workflow_dispatch:
