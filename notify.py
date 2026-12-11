@@ -100,7 +100,7 @@ if mode == "health":
     if not commit_ok and commit_label == "не удалось проверить":
         commit_status = "🟡 статус шага не найден"
 
-    send("\\n".join([
+    send("\n".join([
         "╭━━━━━━━━━━━━━━━━━━╮",
         "     🛠 БАС-25 | СТАТУС СИСТЕМЫ",
         "╰━━━━━━━━━━━━━━━━━━╯",
@@ -129,15 +129,15 @@ elif mode == "success":
     ]
     for lesson in schedule.get("lessons", []):
         lines.append(
-            f"{lesson.get('pair', '?')} пара — {lesson.get('subject', 'Предмет не распознан')}\\n"
-            f"🏫 {lesson.get('room', 'Аудитория не указана')}\\n"
+            f"{lesson.get('pair', '?')} пара — {lesson.get('subject', 'Предмет не распознан')}\n"
+            f"🏫 {lesson.get('room', 'Аудитория не указана')}\n"
             f"👨‍🏫 {lesson.get('teacher', 'Преподаватель не указан')}"
         )
     lines.extend(["", f"Источник: {schedule.get('post_url', '')}"])
-    send("\\n".join(lines))
+    send("\n".join(lines))
 else:
     send(
-        "⚠️ Ошибка при обновлении расписания БАС-25.\\n"
-        "Старое расписание сохранено. GitHub Actions автоматически повторит проверку.\\n"
+        "⚠️ Ошибка при обновлении расписания БАС-25.\n"
+        "Старое расписание сохранено. GitHub Actions автоматически повторит проверку.\n"
         "Подробности: https://github.com/Igant/bas25-schedule/actions"
     )
