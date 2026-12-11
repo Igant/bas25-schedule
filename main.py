@@ -249,9 +249,12 @@ def extract_bas25_lessons(gray, group):
     y_start = max(0, group_center_y - 260)
     y_end = min(height, group_center_y + 260)
     pixels = np.asarray(gray)
-    row_means = pixels[y_start:y_end, :].mean(axis=1).tolist()
+    # Detect thin table rules by the fraction of dark pixels, not the
+    # average brightness of an entire row. The latter misses fine grid lines
+    # on large white timetable images.
+    row_dark_fraction = (pixels[y_start:y_end, :] < 110).mean(axis=1).tolist()
     horizontal = [
-        y_start + y for y in grouped_lines(row_means, 125)
+        y_start + y for y in grouped_lines(row_dark_fraction, 0.35)
     ]
     above = [y for y in horizontal if y < group_center_y]
     below = [y for y in horizontal if y > group_center_y]
@@ -263,9 +266,9 @@ def extract_bas25_lessons(gray, group):
 
     # Find the right edge of the BAS-25 label cell and the five pair columns.
     x_start = min(width - 1, group_right + 4)
-    col_means = pixels[:, x_start:].mean(axis=0).tolist()
+    col_dark_fraction = (pixels[:, x_start:] < 110).mean(axis=0).tolist()
     vertical = [
-        x_start + x for x in grouped_lines(col_means, 150)
+        x_start + x for x in grouped_lines(col_dark_fraction, 0.35)
     ]
     edges = [x for x in vertical if x >= x_start]
     if len(edges) < 6:
@@ -395,7 +398,7 @@ def main():
 
     if not candidates:
         raise RuntimeError(
-            "No photo post found in the 20:30-22:00 Moscow posting window"
+            "No photo post found in the last 48 hours"
         )
 
     # Check newest posts first. A post is accepted only when its image
