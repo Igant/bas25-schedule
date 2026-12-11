@@ -21,7 +21,19 @@ def send(text):
 
 mode = sys.argv[1] if len(sys.argv) > 1 else "error"
 
-if mode == "test":
+if mode == "health":
+    import json
+    from datetime import datetime, timezone
+    with open("schedule.json", encoding="utf-8") as file:
+        schedule = json.load(file)
+    checked = datetime.now(timezone.utc).strftime("%d.%m.%Y %H:%M UTC")
+    send(
+        "🟢 БАС-25: автоматическая проверка прошла успешно.\\n"
+        "GitHub Actions запустился, данные расписания доступны, Telegram-бот отвечает.\\n"
+        f"Последнее расписание: {schedule.get('schedule_for', 'дата не указана')}\\n"
+        f"Проверено: {checked}"
+    )
+elif mode == "test":
     send("🧪 Тест уведомлений БАС-25 прошёл! Бот подключён и может присылать обновления расписания и ошибки.")
 elif mode == "success":
     import json
