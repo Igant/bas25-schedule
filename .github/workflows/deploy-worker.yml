@@ -1,31 +1,11 @@
-name: Deploy BAS-25 Telegram Worker
+name: Cloudflare Worker deployment (disabled)
 
 on:
-  push:
-    branches: [main]
-    paths:
-      - "worker/**"
-      - "wrangler.toml"
-      - ".github/workflows/deploy-worker.yml"
   workflow_dispatch:
 
-permissions:
-  contents: read
-
-concurrency:
-  group: deploy-bas25-worker
-  cancel-in-progress: true
-
 jobs:
-  deploy:
+  disabled:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      - name: Deploy Cloudflare Worker
-        uses: cloudflare/wrangler-action@v3
-        with:
-          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          command: deploy
+      - name: Explain GitHub polling mode
+        run: echo "Cloudflare deployment is disabled. The BAS-25 Telegram bot now runs through GitHub Actions polling."
