@@ -25,7 +25,10 @@ COMMANDS = json.dumps([
 ], ensure_ascii=False)
 
 def gh(path):
-    r = requests.get(f"{GH}/{path}", headers={"Accept": "application/vnd.github+json"}, timeout=20)
+    headers = {"Accept": "application/vnd.github+json"}
+    if os.environ.get("GITHUB_TOKEN"):
+        headers["Authorization"] = f"Bearer {os.environ['GITHUB_TOKEN']}"
+    r = requests.get(f"{GH}/{path}", headers=headers, timeout=20)
     r.raise_for_status()
     return r.json()
 
@@ -187,6 +190,9 @@ def main():
     except FileNotFoundError:
         offset = 0
 
+    # Switch Telegram from webhook delivery to GitHub Actions polling.
+    # This removes the old Cloudflare webhook so getUpdates can receive messages.
+    telegram("deleteWebhook", {"drop_pending_updates": False})
     setup_bot_menu()
     updates = telegram("getUpdates", {"offset": offset, "timeout": 0, "allowed_updates": json.dumps(["message"])})["result"]
     next_offset = offset
