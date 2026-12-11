@@ -1,4 +1,4 @@
-name: Telegram bot ping
+name: Send BAS-25 status card
 
 on:
   push:
@@ -9,19 +9,26 @@ on:
 
 permissions:
   contents: read
+  actions: read
 
 jobs:
-  ping:
+  send-card:
     runs-on: ubuntu-latest
     steps:
-      - name: Send Telegram message
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: pip install requests Pillow
+
+      - name: Send status image to Telegram
         env:
-          BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
-          CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
-        run: |
-          test -n "$BOT_TOKEN" || { echo "Missing TELEGRAM_BOT_TOKEN"; exit 1; }
-          test -n "$CHAT_ID" || { echo "Missing TELEGRAM_CHAT_ID"; exit 1; }
-          curl --fail-with-body --silent --show-error \
-            -X POST "https://api.telegram.org/bot${BOT_TOKEN}/sendMessage" \
-            -d "chat_id=${CHAT_ID}" \
-            --data-urlencode "text=🔔 BAS-25: бот на связи. Проверка отправки прошла через GitHub Actions. Напиши /check, чтобы получить полный статус расписания и мониторинга."
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python -c "import os; from bot_poll import send_report; send_report(os.environ['TELEGRAM_CHAT_ID'])"
