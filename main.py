@@ -18,8 +18,7 @@ from pytesseract import Output
 URL = "https://t.me/s/unitech_mo"
 HEADERS = {"User-Agent": "Mozilla/5.0"}
 MOSCOW = ZoneInfo("Europe/Moscow")
-POST_WINDOW_START = (20, 30)
-POST_WINDOW_END = (22, 0)
+MAX_POST_AGE = timedelta(hours=48)
 
 
 def normalize(text):
@@ -376,11 +375,12 @@ def main():
         except (ValueError, TypeError):
             continue
 
-        minutes = published_moscow.hour * 60 + published_moscow.minute
-        start_minutes = POST_WINDOW_START[0] * 60 + POST_WINDOW_START[1]
-        end_minutes = POST_WINDOW_END[0] * 60 + POST_WINDOW_END[1]
-
-        if not (start_minutes <= minutes <= end_minutes):
+        # Do not rely on a narrow posting-time window: Telegram posts can
+        # arrive late or the scheduled GitHub run can be delayed. Scan every
+        # recent photo post and let the BAS-25 timetable/grid checks below
+        # distinguish a real schedule from ordinary channel news.
+        age = datetime.now(timezone.utc) - published_utc
+        if age < timedelta(minutes=-5) or age > MAX_POST_AGE:
             continue
 
         link_el = msg.select_one(".tgme_widget_message_date")
@@ -559,7 +559,7 @@ def main():
         "published_at": found["published_at"],
         "published_moscow": found["published_moscow"],
         "schedule_for": found["schedule_for"],
-        "posting_window_moscow": "20:30-22:00",
+        "post_scan_window": "last_48_hours",
         "checked_at": datetime.now(timezone.utc).isoformat(),
         "image_sha256": hashlib.sha256(
             requests.get(found["photo_url"], headers=HEADERS, timeout=45).content
