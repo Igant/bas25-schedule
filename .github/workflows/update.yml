@@ -6,6 +6,12 @@ on:
     paths-ignore:
       - "schedule.json"
   workflow_dispatch:
+    inputs:
+      test_notifications:
+        description: "Send a test Telegram message"
+        required: false
+        type: boolean
+        default: false
   schedule:
     - cron: "*/5 * * * *"
 
@@ -31,6 +37,13 @@ jobs:
           sudo apt-get install -y tesseract-ocr tesseract-ocr-rus
       - name: Install dependencies
         run: pip install -r requirements.txt
+      - name: Test Telegram notification
+        if: github.event_name == 'workflow_dispatch' && inputs.test_notifications == true
+        continue-on-error: true
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: python notify.py test
       - name: Read latest Telegram photo
         id: schedule
         run: python main.py
