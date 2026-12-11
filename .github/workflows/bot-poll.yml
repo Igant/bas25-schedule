@@ -1,11 +1,53 @@
-name: BAS-25 Telegram polling (disabled — webhook is used)
+name: BAS-25 Telegram bot (GitHub polling)
 
 on:
+  schedule:
+    - cron: "*/5 * * * *"
   workflow_dispatch:
 
+permissions:
+  contents: write
+  actions: read
+
+concurrency:
+  group: bas25-telegram-poll
+  cancel-in-progress: false
+
 jobs:
-  disabled:
+  poll:
     runs-on: ubuntu-latest
+    timeout-minutes: 3
     steps:
-      - name: Explain webhook mode
-        run: echo "Polling is disabled. Telegram commands are handled instantly by the Cloudflare Worker webhook."
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install bot dependencies
+        run: pip install requests Pillow
+
+      - name: Poll Telegram and send status cards
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python bot_poll.py
+
+      - name: Save Telegram update offset
+        if: always()
+        run: |
+          if [ -f telegram_offset.json ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add telegram_offset.json
+            if ! git diff --cached --quiet; then
+              git commit -m "Save Telegram bot polling offset"
+              git pull --rebase origin main
+              git push
+            fi
+          fi
