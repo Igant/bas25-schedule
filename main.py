@@ -578,10 +578,43 @@ def main():
         "status": "lessons_ready" if lessons else "timetable_detected_no_lessons"
     }
 
-    Path("schedule.json").write_text(
-        json.dumps(payload, ensure_ascii=False, indent=2),
-        encoding="utf-8"
-    )
+    schedule_path = Path("schedule.json")
+    previous = {}
+    if schedule_path.exists():
+        try:
+            previous = json.loads(schedule_path.read_text(encoding="utf-8"))
+        except (json.JSONDecodeError, OSError):
+            previous = {}
+
+    def comparable(data):
+        return {
+            "schedule_for": data.get("schedule_for"),
+            "group": data.get("group"),
+            "post_url": data.get("post_url"),
+            "lessons": [
+                {
+                    "pair": lesson.get("pair"),
+                    "subject": lesson.get("subject"),
+                    "room": lesson.get("room"),
+                    "teacher": lesson.get("teacher")
+                }
+                for lesson in data.get("lessons", [])
+            ]
+        }
+
+    schedule_changed = comparable(previous) != comparable(payload)
+    if schedule_changed:
+        schedule_path.write_text(
+            json.dumps(payload, ensure_ascii=False, indent=2),
+            encoding="utf-8"
+        )
+        print("Schedule changed: notification will be sent.")
+    else:
+        print("Schedule is unchanged: no notification needed.")
+
+    output_path = Path(__import__("os").environ.get("GITHUB_OUTPUT", "/dev/null"))
+    with output_path.open("a", encoding="utf-8") as output_file:
+        output_file.write(f"schedule_changed={'true' if schedule_changed else 'false'}\\n")
 
     print("Accepted timetable post:", found["post_url"])
     print("Rejected news/non-timetable posts:", len(rejected_posts))
