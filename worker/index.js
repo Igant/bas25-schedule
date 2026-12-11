@@ -21,12 +21,14 @@ async function telegram(env, method, body) {
   return data.result;
 }
 
-async function github(path) {
+async function github(env, path) {
+  const headers = {
+    "Accept": "application/vnd.github+json",
+    "User-Agent": "bas25-telegram-webhook"
+  };
+  if (env.GITHUB_TOKEN) headers.Authorization = `Bearer ${env.GITHUB_TOKEN}`;
   const response = await fetch(`https://api.github.com/repos/${REPO}/${path}`, {
-    headers: {
-      "Accept": "application/vnd.github+json",
-      "User-Agent": "bas25-telegram-webhook"
-    }
+    headers
   });
   if (!response.ok) throw new Error(`GitHub API ${response.status}`);
   return response.json();
@@ -45,12 +47,12 @@ function moscowTime(iso) {
   }).format(new Date(iso)) + " МСК";
 }
 
-async function makeReport() {
+async function makeReport(env) {
   const [workflow, runs, scheduleResponse, commits] = await Promise.all([
-    github("actions/workflows/update.yml"),
-    github("actions/workflows/update.yml/runs?per_page=1"),
+    github(env, "actions/workflows/update.yml"),
+    github(env, "actions/workflows/update.yml/runs?per_page=1"),
     fetch(SCHEDULE_URL),
-    github("commits?path=schedule.json&per_page=1")
+    github(env, "commits?path=schedule.json&per_page=1")
   ]);
 
   if (!scheduleResponse.ok) throw new Error("Не удалось загрузить schedule.json");
@@ -63,7 +65,7 @@ async function makeReport() {
     const busy = ["queued", "in_progress", "pending"].includes(latest.status);
     const success = latest.status === "completed" && latest.conclusion === "success";
     monitor = busy ? "🟡 проверка выполняется" : success ? "🟢 последний запуск успешен" : "🔴 есть ошибка";
-    const jobs = await github(`actions/runs/${latest.id}/jobs?per_page=20`);
+    const jobs = await github(env, `actions/runs/${latest.id}/jobs?per_page=20`);
     for (const job of jobs.jobs || []) {
       const step = (job.steps || []).find(item => item.name === "Commit schedule data");
       if (!step) continue;
@@ -111,7 +113,7 @@ async function sendWelcome(env, chatId) {
 async function sendReport(env, chatId) {
   let text;
   try {
-    text = await makeReport();
+    text = await makeReport(env);
   } catch (error) {
     text = `⚠️ <b>Не удалось получить статус.</b>\n${esc(error.message)}\n\nПопробуй ещё раз чуть позже.`;
   }
