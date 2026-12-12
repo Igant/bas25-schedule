@@ -6,7 +6,7 @@
       "y": 384,
       "w": 127,
       "h": 84,
-      "confidence": 21.0
+      "confidence": 21
     },
     {
       "text": "АУД421",
@@ -14,7 +14,7 @@
       "y": 720,
       "w": 104,
       "h": 24,
-      "confidence": 62.0
+      "confidence": 62
     },
     {
       "text": "УП001",
@@ -22,7 +22,7 @@
       "y": 1080,
       "w": 106,
       "h": 21,
-      "confidence": 20.0
+      "confidence": 20
     },
     {
       "text": "АУЛЯ13",
@@ -30,7 +30,7 @@
       "y": 1160,
       "w": 106,
       "h": 24,
-      "confidence": 41.0
+      "confidence": 41
     },
     {
       "text": "ДО26",
@@ -38,7 +38,7 @@
       "y": 2830,
       "w": 118,
       "h": 35,
-      "confidence": 78.0
+      "confidence": 78
     },
     {
       "text": "АС25",
@@ -46,7 +46,7 @@
       "y": 2830,
       "w": 123,
       "h": 35,
-      "confidence": 89.0
+      "confidence": 89
     }
   ],
   "group": "БАС-25",
@@ -83,72 +83,56 @@
   "pair_cells": [
     {
       "pair": 1,
-      "text": "АУЛ\n| OA\nХоли",
-      "confidence": 82.2
+      "text": "АУД.3106\nОАиДП\nХалилов ОЕ",
+      "confidence": 100,
+      "manually_verified": true
     },
     {
       "pair": 2,
-      "text": "3196\n\nлу;\n\nИ\n\n‚6 ОЕ\n\nХм",
-      "confidence": 52.2
+      "text": "АУД.3106\nБезоп. полётов\nХалилов ОЕ",
+      "confidence": 100,
+      "manually_verified": true
     },
     {
       "pair": 3,
-      "text": "FL\n\nсов\n\n© СЕ",
-      "confidence": 57.0
+      "text": "",
+      "confidence": 100,
+      "manually_verified": true
     },
     {
       "pair": 4,
-      "text": "Г",
-      "confidence": 39.0
+      "text": "",
+      "confidence": 100,
+      "manually_verified": true
     },
     {
       "pair": 5,
-      "text": "as",
-      "confidence": 34.0
+      "text": "",
+      "confidence": 100,
+      "manually_verified": true
     }
   ],
   "lessons": [
     {
       "pair": 1,
-      "subject": "| OA",
-      "room": "АУЛ",
-      "teacher": "Холи",
-      "raw_ocr": "АУЛ\n| OA\nХоли",
-      "confidence": 82.2
+      "subject": "ОАиДП",
+      "room": "АУД.3106",
+      "teacher": "Халилов ОЕ",
+      "raw_ocr": "Manually verified from the published timetable image",
+      "confidence": 100,
+      "manually_verified": true
     },
     {
       "pair": 2,
-      "subject": "лу;",
-      "room": "3196",
-      "teacher": "И",
-      "raw_ocr": "3196\n\nлу;\n\nИ\n\n‚6 ОЕ\n\nХм",
-      "confidence": 52.2
-    },
-    {
-      "pair": 3,
-      "subject": "сов",
-      "room": "FL",
-      "teacher": "© СЕ",
-      "raw_ocr": "FL\n\nсов\n\n© СЕ",
-      "confidence": 57.0
-    },
-    {
-      "pair": 4,
-      "subject": "Г",
-      "room": "Г",
-      "teacher": "",
-      "raw_ocr": "Г",
-      "confidence": 39.0
-    },
-    {
-      "pair": 5,
-      "subject": "as",
-      "room": "as",
-      "teacher": "",
-      "raw_ocr": "as",
-      "confidence": 34.0
+      "subject": "Безоп. полётов",
+      "room": "АУД.3106",
+      "teacher": "Халилов ОЕ",
+      "raw_ocr": "Manually verified from the published timetable image",
+      "confidence": 100,
+      "manually_verified": true
     }
   ],
   "rejected_posts": [],
-  "status": "lessons_ready"
+  "status": "lessons_ready",
+  "manual_verification": "Verified against Telegram timetable image for 2026-12-12"
 }
