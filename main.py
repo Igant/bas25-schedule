@@ -57,7 +57,10 @@ def find_group(data):
         # Keep exact BAS-25 matches even when OCR confidence is low.
         # The later timetable-grid validation prevents ordinary news images
         # from being accepted as a schedule.
-        if word["text"] in ("БАС25", "BAC25"):
+        # Tesseract often drops the initial Cyrillic Б in this bold
+        # table label and reads "БАС-25" as "АС-25". Accept that OCR variant
+        # as well; the timetable-grid validation below is still required.
+        if word["text"] in ("БАС25", "BAC25", "АС25", "AC25"):
             return word
 
     for a in words:
