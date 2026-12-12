@@ -87,7 +87,14 @@ try {
 
   const allLessons = data.lessons || [];
   const lessonForPair = pair => allLessons.find(item => Number(item.pair) === pair);
-  const currentSlot = bellSlots.find(slot => nowMinutes >= slot.start && nowMinutes < slot.end);
+  const scheduledPairs = allLessons.map(item => Number(item.pair)).filter(pair => Number.isFinite(pair) && pair >= 1 && pair <= 5);
+  const lastScheduledPair = scheduledPairs.length ? Math.max(...scheduledPairs) : null;
+  const lastScheduledSlot = lastScheduledPair === null
+    ? null
+    : bellSlots.find(slot => slot.type === "lesson" && slot.pair === lastScheduledPair);
+  const homeTime = lastScheduledSlot ? lastScheduledSlot.end : null;
+  const isHomeTime = homeTime !== null && nowMinutes >= homeTime;
+  const currentSlot = isHomeTime ? null : bellSlots.find(slot => nowMinutes >= slot.start && nowMinutes < slot.end);
   const timer = w.addStack();
   timer.layoutVertically();
   timer.backgroundColor = new Color("#211B2C");
@@ -120,6 +127,9 @@ try {
     timerTitle = "ДО НАЧАЛА ПЕРВОЙ ПАРЫ";
     const firstLesson = lessonForPair(1);
     timerSubtitle = firstLesson ? (firstLesson.subject || firstLesson.name || "Занятие") : "Начало в 09:00";
+  } else if (isHomeTime) {
+    timerTitle = "СЛЕДУЮЩЕЕ СОБЫТИЕ";
+    timerSubtitle = "Домой · пары на сегодня закончились";
   } else {
     timerTitle = "ЗАНЯТИЯ ЗАКОНЧИЛИСЬ";
     timerSubtitle = "Расписание на сегодня завершено";
@@ -210,6 +220,37 @@ try {
     const empty = w.addText("Не удалось распознать расписание");
     empty.font = Font.mediumSystemFont(12);
     empty.textColor = gray;
+  }
+
+  if (lessons.length && lastScheduledSlot) {
+    const homeRow = w.addStack();
+    homeRow.backgroundColor = new Color("#202B27");
+    homeRow.cornerRadius = 10;
+    homeRow.setPadding(8, 9, 8, 9);
+    homeRow.centerAlignContent();
+
+    const homeIcon = homeRow.addStack();
+    homeIcon.size = new Size(34, 34);
+    homeIcon.backgroundColor = new Color("#29443A");
+    homeIcon.cornerRadius = 8;
+    homeIcon.centerAlignContent();
+
+    const homeIconText = homeIcon.addText("⌂");
+    homeIconText.font = Font.boldSystemFont(18);
+    homeIconText.textColor = new Color("#86D6AE");
+    homeIconText.centerAlignText();
+
+    homeRow.addSpacer(10);
+    const homeInfo = homeRow.addStack();
+    homeInfo.layoutVertically();
+    const homeTitle = homeInfo.addText("Домой");
+    homeTitle.font = Font.semiboldSystemFont(13);
+    homeTitle.textColor = white;
+    const homeSub = homeInfo.addText("После последней пары · с " + formatClock(lastScheduledSlot.end));
+    homeSub.font = Font.systemFont(8);
+    homeSub.textColor = new Color("#86D6AE");
+    homeSub.lineLimit = 1;
+    w.addSpacer(7);
   }
 
   w.addSpacer();
