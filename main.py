@@ -54,9 +54,11 @@ def find_group(data):
     words = get_words(data)
 
     for word in words:
+        # Keep exact BAS-25 matches even when OCR confidence is low.
+        # The later timetable-grid validation prevents ordinary news images
+        # from being accepted as a schedule.
         if word["text"] in ("БАС25", "BAC25"):
-            if word["confidence"] >= 20:
-                return word
+            return word
 
     for a in words:
         if a["text"] not in ("БАС", "BAC"):
