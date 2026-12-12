@@ -72,6 +72,35 @@ try {
   }
   const nowSeconds = clock.hour * 3600 + clock.minute * 60 + clock.second;
   const nowMinutes = nowSeconds / 60;
+
+  // Local notifications: reminder 5 minutes before each lesson.
+  // Notifications are scheduled when Scriptable runs this script.
+  try {
+    const dateKey = data.schedule_for || new Intl.DateTimeFormat("en-CA", {
+      timeZone: "Europe/Moscow",
+      year: "numeric", month: "2-digit", day: "2-digit"
+    }).format(new Date());
+
+    const pending = await Notification.allPending();
+    for (const slot of bellSlots.filter(item => item.type === "lesson")) {
+      const notifyAt = slot.start - 5;
+      const identifier = "bas25-" + dateKey + "-pair-" + slot.pair;
+      const alreadyExists = pending.some(item => item.identifier === identifier);
+      if (!alreadyExists && nowMinutes < notifyAt) {
+        const lesson = (data.lessons || []).find(item => Number(item.pair) === slot.pair);
+        const n = new Notification();
+        n.identifier = identifier;
+        n.title = "БАС-25 · скоро пара";
+        n.body = (lesson ? (lesson.subject || lesson.name || (slot.pair + " пара")) : (slot.pair + " пара"))
+          + " начнётся через 5 минут";
+        n.sound = "default";
+        n.setTriggerDate(new Date(Date.now() + (notifyAt - nowMinutes) * 60 * 1000));
+        await n.schedule();
+      }
+    }
+  } catch (notificationError) {
+    // Notifications may be unavailable until permission is granted in Scriptable.
+  }
   const formatClock = totalMinutes => {
     const h = Math.floor(totalMinutes / 60);
     const m = totalMinutes % 60;
@@ -218,6 +247,26 @@ try {
       subject.textColor = white;
       subject.lineLimit = 1;
 
+      const rowSlot = bellSlots.find(slot =>
+        slot.type === "lesson" && slot.pair === Number(lesson.pair)
+      );
+      if (rowSlot) {
+        let stateLabel = "СКОРО";
+        let stateColor = purple;
+        if (nowMinutes >= rowSlot.start && nowMinutes < rowSlot.end) {
+          stateLabel = "СЕЙЧАС";
+          stateColor = new Color("#86D6AE");
+          row.backgroundColor = new Color("#29352F");
+          number.backgroundColor = new Color("#29443A");
+        } else if (nowMinutes >= rowSlot.end) {
+          stateLabel = "ЗАВЕРШЕНО";
+          stateColor = gray;
+        }
+        const state = info.addText(stateLabel);
+        state.font = Font.boldSystemFont(7);
+        state.textColor = stateColor;
+      }
+
       const pairSlot = bellSlots.find(slot => slot.type === "lesson" && slot.pair === Number(lesson.pair));
       if (pairSlot) {
         const timeText = info.addText(formatClock(pairSlot.start) + "–" + formatClock(pairSlot.end));
@@ -240,6 +289,42 @@ try {
     const empty = w.addText("Не удалось распознать расписание");
     empty.font = Font.mediumSystemFont(12);
     empty.textColor = gray;
+  }
+
+  if (lessons.length) {
+    const totalPairs = lessons.length;
+    const completedPairs = lessons.filter(lesson => {
+      const slot = bellSlots.find(item =>
+        item.type === "lesson" && item.pair === Number(lesson.pair)
+      );
+      return slot && nowMinutes >= slot.end;
+    }).length;
+    const currentPair = lessons.find(lesson => {
+      const slot = bellSlots.find(item =>
+        item.type === "lesson" && item.pair === Number(lesson.pair)
+      );
+      return slot && nowMinutes >= slot.start && nowMinutes < slot.end;
+    });
+
+    const stats = w.addStack();
+    stats.backgroundColor = new Color("#20232B");
+    stats.cornerRadius = 9;
+    stats.setPadding(7, 9, 7, 9);
+    stats.centerAlignContent();
+
+    const statsText = stats.addText(
+      "ЗА ДЕНЬ  ·  " + completedPairs + " / " + totalPairs + " пар завершено"
+    );
+    statsText.font = Font.mediumSystemFont(9);
+    statsText.textColor = gray;
+    stats.addSpacer();
+
+    const statsRight = stats.addText(
+      currentPair ? "В ПРОЦЕССЕ" : (completedPairs === totalPairs ? "ГОТОВО" : "ВПЕРЕДИ")
+    );
+    statsRight.font = Font.boldSystemFont(8);
+    statsRight.textColor = currentPair ? new Color("#86D6AE") : purple;
+    w.addSpacer(7);
   }
 
   if (lessons.length && lastScheduledSlot) {
