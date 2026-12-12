@@ -46,7 +46,15 @@ try {
 
   w.addSpacer(9);
 
-  const lessons = (data.lessons || []).slice(0, 5);
+  const allLessons = data.lessons || [];
+  const recognizable = lesson => {
+    const subject = String(lesson.subject || lesson.name || "").replace(/[^А-Яа-яA-Za-z]/g, "");
+    return subject.length >= 4;
+  };
+  const validLessons = allLessons.filter(recognizable);
+  const lessons = validLessons.length >= Math.min(3, allLessons.length)
+    ? validLessons.slice(0, 5)
+    : [];
 
   if (lessons.length) {
     for (const lesson of lessons) {
@@ -89,7 +97,7 @@ try {
       w.addSpacer(7);
     }
   } else {
-    const empty = w.addText("Расписание ещё не опубликовано");
+    const empty = w.addText("Не удалось распознать расписание");
     empty.font = Font.mediumSystemFont(12);
     empty.textColor = gray;
   }
