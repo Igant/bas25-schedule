@@ -46,7 +46,109 @@ try {
 
   w.addSpacer(9);
 
+  // Bell schedule (Moscow time): 90-minute lessons with configured breaks.
+  const bellSlots = [
+    { type: "lesson", pair: 1, start: 9 * 60, end: 10 * 60 + 30 },
+    { type: "break", after: 1, start: 10 * 60 + 30, end: 10 * 60 + 40, duration: 10 },
+    { type: "lesson", pair: 2, start: 10 * 60 + 40, end: 12 * 60 + 10 },
+    { type: "break", after: 2, start: 12 * 60 + 10, end: 13 * 60, duration: 50 },
+    { type: "lesson", pair: 3, start: 13 * 60, end: 14 * 60 + 30 },
+    { type: "break", after: 3, start: 14 * 60 + 30, end: 14 * 60 + 50, duration: 20 },
+    { type: "lesson", pair: 4, start: 14 * 60 + 50, end: 16 * 60 + 20 },
+    { type: "break", after: 4, start: 16 * 60 + 20, end: 16 * 60 + 30, duration: 10 },
+    { type: "lesson", pair: 5, start: 16 * 60 + 30, end: 18 * 60 }
+  ];
+
+  const clockParts = new Intl.DateTimeFormat("en-GB", {
+    timeZone: "Europe/Moscow",
+    hour: "2-digit",
+    minute: "2-digit",
+    second: "2-digit",
+    hourCycle: "h23"
+  }).formatToParts(new Date());
+  const clock = {};
+  for (const part of clockParts) {
+    if (part.type !== "literal") clock[part.type] = Number(part.value);
+  }
+  const nowSeconds = clock.hour * 3600 + clock.minute * 60 + clock.second;
+  const nowMinutes = nowSeconds / 60;
+  const formatClock = totalMinutes => {
+    const h = Math.floor(totalMinutes / 60);
+    const m = totalMinutes % 60;
+    return String(h).padStart(2, "0") + ":" + String(m).padStart(2, "0");
+  };
+  const formatCountdown = seconds => {
+    const safe = Math.max(0, seconds);
+    const h = Math.floor(safe / 3600);
+    const m = Math.floor((safe % 3600) / 60);
+    const s = safe % 60;
+    return [h, m, s].map(value => String(value).padStart(2, "0")).join(":");
+  };
+
   const allLessons = data.lessons || [];
+  const lessonForPair = pair => allLessons.find(item => Number(item.pair) === pair);
+  const currentSlot = bellSlots.find(slot => nowMinutes >= slot.start && nowMinutes < slot.end);
+  const timer = w.addStack();
+  timer.layoutVertically();
+  timer.backgroundColor = new Color("#211B2C");
+  timer.cornerRadius = 13;
+  timer.setPadding(10, 12, 10, 12);
+
+  const timerHeader = timer.addStack();
+  timerHeader.centerAlignContent();
+  let timerTitle = "";
+  let timerSubtitle = "";
+  let countdownSeconds = 0;
+
+  if (currentSlot) {
+    countdownSeconds = currentSlot.end * 60 - nowSeconds;
+    if (currentSlot.type === "lesson") {
+      const currentLesson = lessonForPair(currentSlot.pair);
+      const nextBreak = bellSlots.find(slot => slot.type === "break" && slot.after === currentSlot.pair);
+      timerTitle = "ДО КОНЦА " + currentSlot.pair + " ПАРЫ";
+      timerSubtitle = (currentLesson ? (currentLesson.subject || currentLesson.name || "Занятие") : "Занятие")
+        + (nextBreak ? "  ·  затем перемена " + nextBreak.duration + " мин" : "");
+    } else {
+      const nextPair = currentSlot.after + 1;
+      const nextLesson = lessonForPair(nextPair);
+      timerTitle = "ПЕРЕМЕНА";
+      timerSubtitle = "До " + nextPair + " пары"
+        + (nextLesson ? "  ·  " + (nextLesson.subject || nextLesson.name || "Занятие") : "");
+    }
+  } else if (nowMinutes < bellSlots[0].start) {
+    countdownSeconds = bellSlots[0].start * 60 - nowSeconds;
+    timerTitle = "ДО НАЧАЛА ПЕРВОЙ ПАРЫ";
+    const firstLesson = lessonForPair(1);
+    timerSubtitle = firstLesson ? (firstLesson.subject || firstLesson.name || "Занятие") : "Начало в 09:00";
+  } else {
+    timerTitle = "ЗАНЯТИЯ ЗАКОНЧИЛИСЬ";
+    timerSubtitle = "Расписание на сегодня завершено";
+  }
+
+  const timerLabel = timerHeader.addText(timerTitle);
+  timerLabel.font = Font.boldSystemFont(9);
+  timerLabel.textColor = purple;
+  timerHeader.addSpacer();
+
+  const moscowNow = timerHeader.addText(
+    String(clock.hour).padStart(2, "0") + ":" + String(clock.minute).padStart(2, "0") + " МСК"
+  );
+  moscowNow.font = Font.mediumSystemFont(8);
+  moscowNow.textColor = gray;
+
+  timer.addSpacer(4);
+  const countdown = timer.addText(currentSlot || nowMinutes < bellSlots[0].start ? formatCountdown(countdownSeconds) : "—");
+  countdown.font = Font.boldSystemFont(27);
+  countdown.textColor = white;
+  countdown.centerAlignText();
+
+  timer.addSpacer(2);
+  const timerInfo = timer.addText(timerSubtitle);
+  timerInfo.font = Font.mediumSystemFont(9);
+  timerInfo.textColor = gray;
+  timerInfo.lineLimit = 2;
+
+  w.addSpacer(9);
   const recognizable = lesson => {
     const subject = String(lesson.subject || lesson.name || "").replace(/[^А-Яа-яA-Za-z]/g, "");
     return subject.length >= 4;
@@ -86,6 +188,14 @@ try {
       subject.textColor = white;
       subject.lineLimit = 1;
 
+      const pairSlot = bellSlots.find(slot => slot.type === "lesson" && slot.pair === Number(lesson.pair));
+      if (pairSlot) {
+        const timeText = info.addText(formatClock(pairSlot.start) + "–" + formatClock(pairSlot.end));
+        timeText.font = Font.systemFont(8);
+        timeText.textColor = purple;
+        timeText.lineLimit = 1;
+      }
+
       const details = [lesson.room, lesson.teacher].filter(Boolean).join("  ·  ");
       if (details) {
         const sub = info.addText(details);
@@ -121,7 +231,8 @@ try {
   error.textColor = white;
 }
 
-w.refreshAfterDate = new Date(Date.now() + 30 * 60 * 1000);
+// iOS controls widget refresh frequency; request a refresh about once per minute.
+w.refreshAfterDate = new Date(Date.now() + 60 * 1000);
 
 if (config.runsInWidget) {
   Script.setWidget(w);
