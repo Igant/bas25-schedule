@@ -264,13 +264,21 @@ def extract_bas25_lessons(gray, group):
     row_top = max(above)
     row_bottom = min(below)
 
-    # Find the right edge of the BAS-25 label cell and the five pair columns.
-    x_start = min(width - 1, group_right + 4)
+    # OCR returns the bounding box of the BAS-25 TEXT, not the full
+    # group cell. Start slightly to the left of the text's right edge so
+    # the projection includes the cell's right border plus all five lesson
+    # columns. Starting at group_right + 4 can miss the border when OCR text
+    # nearly touches it, leaving only five detected edges instead of six.
+    x_start = max(0, min(width - 1, group_right - 40))
     col_dark_fraction = (pixels[:, x_start:] < 110).mean(axis=0).tolist()
     vertical = [
         x_start + x for x in grouped_lines(col_dark_fraction, 0.35)
     ]
     edges = [x for x in vertical if x >= x_start]
+
+    # Keep the six grid boundaries beginning at the first line to the
+    # right of the BAS-25 text. These delimit the five lesson-pair cells.
+    edges = [x for x in edges if x >= group_right - 40]
     if len(edges) < 6:
         return [], {"top": row_top, "bottom": row_bottom}, edges
 
