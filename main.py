@@ -474,6 +474,18 @@ def main():
                 if candidate_best_data else None
             )
 
+            # Diagnostic OCR trace for schedule-detection failures.
+            print("OCR_DIAGNOSTIC_POST:", candidate.get("post_url"))
+            print("OCR_DIAGNOSTIC_TEXT:", repr(candidate_best_text[:5000]))
+            if candidate_best_data:
+                diagnostic_words = get_words(candidate_best_data)
+                print("OCR_DIAGNOSTIC_BAS_WORDS:", [
+                    word for word in diagnostic_words
+                    if "БАС" in word["text"] or "BAC" in word["text"]
+                    or "25" in word["text"]
+                ][:40])
+            print("OCR_DIAGNOSTIC_GROUP:", candidate_group)
+
             if not candidate_group:
                 rejected_posts.append({
                     "post_url": candidate["post_url"],
