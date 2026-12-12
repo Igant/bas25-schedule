@@ -158,6 +158,26 @@ try {
   timerInfo.textColor = gray;
   timerInfo.lineLimit = 2;
 
+  // Live progress bar for the current lesson or break.
+  if (currentSlot) {
+    const progress = Math.max(0, Math.min(1,
+      (nowMinutes - currentSlot.start) / (currentSlot.end - currentSlot.start)
+    ));
+    timer.addSpacer(7);
+    const progressTrack = timer.addStack();
+    progressTrack.size = new Size(0, 5);
+    progressTrack.backgroundColor = new Color("#494052");
+    progressTrack.cornerRadius = 3;
+    const progressFill = progressTrack.addStack();
+    progressFill.size = new Size(Math.max(2, Math.floor(250 * progress)), 5);
+    progressFill.backgroundColor = purple;
+    progressFill.cornerRadius = 3;
+    progressTrack.addSpacer();
+    const progressCaption = timer.addText(Math.round(progress * 100) + "% прошло");
+    progressCaption.font = Font.systemFont(7);
+    progressCaption.textColor = gray;
+  }
+
   w.addSpacer(9);
   const recognizable = lesson => {
     const subject = String(lesson.subject || lesson.name || "").replace(/[^А-Яа-яA-Za-z]/g, "");
