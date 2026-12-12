@@ -1,25 +1,154 @@
 {
+  "group_candidates": [
+    {
+      "text": "VK26",
+      "x": 57,
+      "y": 384,
+      "w": 127,
+      "h": 84,
+      "confidence": 21.0
+    },
+    {
+      "text": "АУД421",
+      "x": 288,
+      "y": 720,
+      "w": 104,
+      "h": 24,
+      "confidence": 62.0
+    },
+    {
+      "text": "УП001",
+      "x": 1675,
+      "y": 1080,
+      "w": 106,
+      "h": 21,
+      "confidence": 20.0
+    },
+    {
+      "text": "АУЛЯ13",
+      "x": 875,
+      "y": 1160,
+      "w": 106,
+      "h": 24,
+      "confidence": 41.0
+    },
+    {
+      "text": "ДО26",
+      "x": 68,
+      "y": 2830,
+      "w": 118,
+      "h": 35,
+      "confidence": 78.0
+    },
+    {
+      "text": "АС25",
+      "x": 1056,
+      "y": 2830,
+      "w": 123,
+      "h": 35,
+      "confidence": 89.0
+    }
+  ],
   "group": "БАС-25",
   "source": "https://t.me/s/unitech_mo",
+  "photo_url": "https://cdn4.telesco.pe/file/erKn-o93vpl3t-5NaXq1zjVkx6RsQN15MR_Nbu7fmrs6cnaLHhB43TBlPSxldBgrDuQG7wdO5K6U4Ix2g929IIDgVV1-6srQXNJQVSmeouj351C-lpziYvZqWD6RKuR77vwpktkTjqaroSqUqi5zOSEJqEVBd4U0zUzU0yaArR0RWasrYaLA-f9OWaif201Qnil-gs0npbe8GcDG4c9rcctHyASdmS_3Y3tm6mtLEilBcTRDwCM0iWXrfC1JGv1EcSgIwOf4xxWUuuWVjO9FjAfMOpXP_-cJbcGWSFZsns0eze9LkQl9WsQzUDB16w4POFmf6RdWnn7zM_LUfFF_Yw.jpg",
   "post_url": "https://t.me/unitech_mo/19336",
+  "published_at": "2026-12-11T17:20:04+00:00",
+  "published_moscow": "2026-12-11T20:20:04+03:00",
   "schedule_for": "2026-12-12",
-  "status": "lessons_ready",
-  "checked_at": "2026-12-11T19:04:05.421Z",
-  "manually_updated_from_post": true,
-  "lessons": [
+  "post_scan_window": "last_48_hours",
+  "checked_at": "2026-12-12T05:33:46.621869+00:00",
+  "image_sha256": "31e8bd9e895b9ca3f78242f4be135464c13f3ae3b697ef7525e4c6447649b9f8",
+  "image_size": [
+    565,
+    800
+  ],
+  "processed_size": [
+    2260,
+    3200
+  ],
+  "group_detected": true,
+  "column_bounds": {
+    "left": 863,
+    "right": 1203,
+    "width": 340
+  },
+  "ocr_text": "Суббота, 12 декаб\n\nря т числитель\n\n[| mapa | 2пара | 3 mapa | 4 napa |\n\nГ Amapa | Snape | Звара [Snape\n\nАУДИТ. 312\n\nCraweccee АТ\n\nDip aun м ком.\n\n| | || he ЕЕ\n\nши\n\nАУДИТ 313\n\nПовкл.м тем\n\nEEE г\n\nСтживлежа AT\n\na\n\nVK-26 |\n\n| Мэп |\n\n=\n\n‘Pk Чей\n\nrex] | | | |\n\nыы ры Ге\n\nАУД421\n\nАД\n\nFanner\n\nBrome as\n\nый\n\nКови сарая HG | Хачисоорок В\n\nee О О О О О\n\neee\n\nmeas | || | ms} S| fT | et\n\nДУДИТ. 11\n\nAYJOITI EL\n\nАУДИТЗИ\n\nУП.3 01\n\nУП.03 91\n\nУп001\n\npreva |e\n\nCosme: AA\n\nСоколов ЛЛ | Coseooee АА\n\nИ\n\nАУЛДАЗ\n\nАУЛЯ13\n\nHowpen\n\nCypecna JIA\n\nИстория\n\nСтроева\n\nве |\n\nва |||\n\nО О О О ost | ОИ ОИ О\n\nО О О О О Е ОО ОО ОТ ОИ О\n\n| |\n\nк\n\nАУДИТ, 208\n\n112-26\n\nАрхит.\n\nОИ\n\nGree МЕ\n\nCran ME\n\nore | tT ms |\n\nАУДИТЬЖ\n\nЛУДИТ. 10%\n\nApaimextype\n\nApainicxrypa\n\nв |||\n\nCyxma ME\n\nCyanve ME\n\n“eC\n\nАУДИТ\n\nAY DIT 106\n\npaws 06.05\n\nri eed\n\n‘армии >\n\nв || || cts |\n\nО ПО ПОНИ\n\nме | ||| в\n\nОИ\n\nrely)\n\nAYIA\n\narn\n\nИс и sorry\n\nИстория\n\n| мы\n\nTaxecameme ИВ\n\nСтроква ЛА\n\nPn\n\n|\n\noes eee\n\nAYLI\n\nDepssccemamnce ИН\n\nИва и Gee д»\n\nwe) | | | мон\n\n\"Sars mnt NA\n\nГ\n\nAYAIY\n\nУ.)\n\nIAAL киа Гр.\n\nа реа гр.\n\nо | | | о\n\nТоложенкикоя ИА | Teas cxeenee ГИ\n\nCe О ОО ОО ОО ПО\n\nАУД $\n\nАД 3$\n\n{enema\n\nNorte atest\n\naire И\n\nReoegs НИ\n\n| pes О О ПО О В\n\nОбазмтьу п\n\nАУДИТА\n\nАУДИТА\n\nБелоу\n\nCA\n\nхом СА\n\nО ers ||\n\nAYILILOS\n\nAV ILILS\n\nДО-26\n\nАС-25\n\nОли\n\nBoxcar.\n\nХолинь ОЕ\n\nХалиско ОЕ:\n",
+  "column_ocr": "",
+  "column_words": [],
+  "group_row_bounds": {
+    "top": 2735,
+    "bottom": 2949
+  },
+  "pair_cells": [
     {
       "pair": 1,
-      "subject": "ОАиДП",
-      "room": "АУДИТ.3106",
-      "teacher": "Халилов ОЕ",
-      "manually_verified": true
+      "text": "АУЛ\n| OA\nХоли",
+      "confidence": 82.2
     },
     {
       "pair": 2,
-      "subject": "Безоп. полётов",
-      "room": "АУДИТ.3106",
-      "teacher": "Халилов ОЕ",
-      "manually_verified": true
+      "text": "3196\n\nлу;\n\nИ\n\n‚6 ОЕ\n\nХм",
+      "confidence": 52.2
+    },
+    {
+      "pair": 3,
+      "text": "FL\n\nсов\n\n© СЕ",
+      "confidence": 57.0
+    },
+    {
+      "pair": 4,
+      "text": "Г",
+      "confidence": 39.0
+    },
+    {
+      "pair": 5,
+      "text": "as",
+      "confidence": 34.0
     }
-  ]
+  ],
+  "lessons": [
+    {
+      "pair": 1,
+      "subject": "| OA",
+      "room": "АУЛ",
+      "teacher": "Холи",
+      "raw_ocr": "АУЛ\n| OA\nХоли",
+      "confidence": 82.2
+    },
+    {
+      "pair": 2,
+      "subject": "лу;",
+      "room": "3196",
+      "teacher": "И",
+      "raw_ocr": "3196\n\nлу;\n\nИ\n\n‚6 ОЕ\n\nХм",
+      "confidence": 52.2
+    },
+    {
+      "pair": 3,
+      "subject": "сов",
+      "room": "FL",
+      "teacher": "© СЕ",
+      "raw_ocr": "FL\n\nсов\n\n© СЕ",
+      "confidence": 57.0
+    },
+    {
+      "pair": 4,
+      "subject": "Г",
+      "room": "Г",
+      "teacher": "",
+      "raw_ocr": "Г",
+      "confidence": 39.0
+    },
+    {
+      "pair": 5,
+      "subject": "as",
+      "room": "as",
+      "teacher": "",
+      "raw_ocr": "as",
+      "confidence": 34.0
+    }
+  ],
+  "rejected_posts": [],
+  "status": "lessons_ready"
 }
