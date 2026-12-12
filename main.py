@@ -606,6 +606,24 @@ def main():
         "status": "lessons_ready" if lessons else "timetable_detected_no_lessons"
     }
 
+    # Fail closed: never publish OCR fragments as lesson names.
+    # The current table photo can produce short Latin/Cyrillic fragments
+    # with deceptively high Tesseract confidence. Require several plausible
+    # subject names before replacing the last known schedule.
+    def plausible_subject(value):
+        letters = re.sub(r"[^А-Яа-яA-Za-z]", "", str(value or ""))
+        return len(letters) >= 4
+
+    plausible_count = sum(
+        1 for lesson in lessons if plausible_subject(lesson.get("subject"))
+    )
+    required_count = min(3, len(lessons))
+    if len(lessons) < 3 or plausible_count < required_count:
+        raise RuntimeError(
+            "OCR quality check failed: too few recognizable lesson names "
+            f"({plausible_count}/{len(lessons)}). Existing schedule.json was left unchanged."
+        )
+
     schedule_path = Path("schedule.json")
     previous = {}
     if schedule_path.exists():
