@@ -489,6 +489,38 @@ def main():
                 if candidate_best_data else None
             )
 
+            # Full-page OCR can miss the BAS-25 label in the final row.
+            # Retry OCR on the fixed bottom-right group-label cell, where
+            # this timetable template places BAS-25. Keep the full-page
+            # grid validation below so ordinary photos cannot be accepted.
+            if not candidate_group:
+                image_width, image_height = candidate_gray.size
+                crop_left = int(image_width * 0.44)
+                crop_top = int(image_height * 0.92)
+                crop_right = int(image_width * 0.59)
+                crop_bottom = int(image_height * 0.995)
+                label_crop = candidate_gray.crop((
+                    crop_left, crop_top, crop_right, crop_bottom
+                ))
+
+                for crop_psm in (7, 11, 6):
+                    crop_data = pytesseract.image_to_data(
+                        label_crop,
+                        lang="rus+eng",
+                        config=f"--psm {crop_psm}",
+                        output_type=Output.DICT
+                    )
+                    crop_group = find_group(crop_data)
+                    if crop_group:
+                        crop_group["x"] += crop_left
+                        crop_group["y"] += crop_top
+                        candidate_group = crop_group
+                        print(
+                            "OCR_DIAGNOSTIC_GROUP_FOUND_IN_BOTTOM_LABEL_CROP:",
+                            candidate_group
+                        )
+                        break
+
             # Diagnostic OCR trace for schedule-detection failures.
             print("OCR_DIAGNOSTIC_POST:", candidate.get("post_url"))
             print("OCR_DIAGNOSTIC_TEXT:", repr(candidate_best_text[:5000]))
