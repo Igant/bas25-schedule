@@ -404,16 +404,9 @@ def main():
             if post_id:
                 scanned_post_ids.append(post_id)
 
-            photo = msg.select_one(".tgme_widget_message_photo_wrap")
+            photos = msg.select(".tgme_widget_message_photo_wrap")
             time_el = msg.select_one("time")
-            if not photo or not time_el or not time_el.get("datetime"):
-                continue
-
-            match = re.search(
-                r"""url\(['"]?(.*?)['"]?\)""",
-                photo.get("style", "")
-            )
-            if not match:
+            if not photos or not time_el or not time_el.get("datetime"):
                 continue
 
             try:
@@ -439,15 +432,28 @@ def main():
                 if data_post else
                 (urljoin(channel_url, link_el.get("href")) if link_el else channel_url)
             )
-            candidates.append({
-                "photo_url": urljoin(channel_url, match.group(1)),
-                "published_at": published_utc.isoformat(),
-                "published_moscow": published_moscow.isoformat(),
-                "schedule_for": (published_moscow.date() + timedelta(days=1)).isoformat(),
-                "post_url": post_url,
-                "post_id": post_id,
-                "_sort": published_utc
-            })
+
+            # Telegram albums contain several photo_wrap elements in one
+            # message. Inspect every image instead of silently taking only
+            # the first one (which may be an unrelated timetable).
+            for photo_index, photo in enumerate(photos, start=1):
+                match = re.search(
+                    r"""url\(['"]?(.*?)['"]?\)""",
+                    photo.get("style", "")
+                )
+                if not match:
+                    continue
+
+                candidates.append({
+                    "photo_url": urljoin(channel_url, match.group(1)),
+                    "photo_index": photo_index,
+                    "published_at": published_utc.isoformat(),
+                    "published_moscow": published_moscow.isoformat(),
+                    "schedule_for": (published_moscow.date() + timedelta(days=1)).isoformat(),
+                    "post_url": post_url,
+                    "post_id": post_id,
+                    "_sort": published_utc
+                })
 
         if any(item.get("post_id") == target_post_id for item in candidates):
             break
@@ -543,8 +549,8 @@ def main():
                 (crop_left, crop_top, crop_right, crop_bottom)
             )
             if candidate.get("post_id") == target_post_id:
-                candidate_image.save("debug/telegram_source.png")
-                label_crop.save("debug/bas25_label_crop.png")
+                candidate_image.save(f"debug/telegram_source_photo_{candidate.get('photo_index', 1)}.png")
+                label_crop.save(f"debug/bas25_label_crop_photo_{candidate.get('photo_index', 1)}.png")
                 candidate_gray.crop((
                     int(image_width * 0.40),
                     int(image_height * 0.90),
@@ -610,6 +616,7 @@ def main():
 
             # Diagnostic OCR trace for schedule-detection failures.
             print("OCR_DIAGNOSTIC_POST:", candidate.get("post_url"))
+            print("OCR_DIAGNOSTIC_PHOTO_INDEX:", candidate.get("photo_index", 1))
             print("OCR_DIAGNOSTIC_TEXT:", repr(candidate_best_text[:5000]))
             if candidate_best_data:
                 diagnostic_words = get_words(candidate_best_data)
