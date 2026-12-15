@@ -480,75 +480,79 @@ def main():
             candidate_best_text = ""
             candidate_best_data = None
             candidate_best_score = -1
+            candidate_group = None
 
-            for psm in (6, 11):
-                data = pytesseract.image_to_data(
-                    candidate_gray,
-                    lang="rus+eng",
-                    config=f"--psm {psm}",
-                    output_type=Output.DICT
-                )
-                text = pytesseract.image_to_string(
-                    candidate_gray, lang="rus+eng", config=f"--psm {psm}"
-                )
-                score = sum(
-                    max(0, float(conf))
-                    for conf, word in zip(data["conf"], data["text"])
-                    if word.strip()
-                )
-                if score > candidate_best_score:
-                    candidate_best_score = score
-                    candidate_best_text = text
-                    candidate_best_data = data
-
-            candidate_group = (
-                find_group(candidate_best_data)
-                if candidate_best_data else None
+            # First inspect only the known BAS-25 label area. This is faster
+            # and more reliable than running full-page OCR on a dense table.
+            image_width, image_height = candidate_gray.size
+            crop_left = int(image_width * 0.40)
+            crop_top = int(image_height * 0.90)
+            crop_right = int(image_width * 0.56)
+            crop_bottom = int(image_height * 0.999)
+            label_crop = candidate_gray.crop((
+                crop_left, crop_top, crop_right, crop_bottom
+            ))
+            label_crop = ImageOps.autocontrast(label_crop)
+            label_crop = label_crop.resize(
+                (label_crop.width * 2, label_crop.height * 2),
+                Image.Resampling.LANCZOS
             )
 
-            # The BAS-25 label is in the lower part of the central
-            # group-name column. The previous crop started too far right and
-            # cut off the first half of the label. Scan the correct column,
-            # enlarge it, and use sparse-text OCR mode first.
-            if not candidate_group:
-                image_width, image_height = candidate_gray.size
-                crop_left = int(image_width * 0.40)
-                crop_top = int(image_height * 0.90)
-                crop_right = int(image_width * 0.56)
-                crop_bottom = int(image_height * 0.999)
-                label_crop = candidate_gray.crop((
-                    crop_left, crop_top, crop_right, crop_bottom
-                ))
-                label_crop = ImageOps.autocontrast(label_crop)
-                label_crop = label_crop.resize(
-                    (label_crop.width * 2, label_crop.height * 2),
-                    Image.Resampling.LANCZOS
+            for crop_psm in (12, 6, 11, 7):
+                crop_data = pytesseract.image_to_data(
+                    label_crop,
+                    lang="rus+eng",
+                    config=f"--psm {crop_psm} --oem 3",
+                    output_type=Output.DICT
                 )
+                print(
+                    "OCR_DIAGNOSTIC_LABEL_CROP_PSM:",
+                    crop_psm,
+                    repr(" ".join(crop_data.get("text", []))[:1200])
+                )
+                crop_group = find_group(crop_data)
+                if crop_group:
+                    candidate_group = {
+                        **crop_group,
+                        "x": crop_group["x"] // 2 + crop_left,
+                        "y": crop_group["y"] // 2 + crop_top,
+                        "w": max(1, crop_group["w"] // 2),
+                        "h": max(1, crop_group["h"] // 2)
+                    }
+                    candidate_best_text = "BAS-25 detected in targeted group-label crop"
+                    print(
+                        "OCR_DIAGNOSTIC_GROUP_FOUND_IN_CORRECT_LABEL_COLUMN:",
+                        candidate_group
+                    )
+                    break
 
-                for crop_psm in (12, 6, 11, 7):
-                    crop_data = pytesseract.image_to_data(
-                        label_crop,
+            # If the targeted crop does not find the label, fall back to
+            # full-page OCR for other timetable layouts.
+            if not candidate_group:
+                enlarged_data = []
+                for psm in (6, 11):
+                    data = pytesseract.image_to_data(
+                        candidate_gray,
                         lang="rus+eng",
-                        config=f"--psm {crop_psm} --oem 3",
+                        config=f"--psm {psm}",
                         output_type=Output.DICT
                     )
-                    print(
-                        "OCR_DIAGNOSTIC_LABEL_CROP_PSM:",
-                        crop_psm,
-                        repr(" ".join(crop_data.get("text", []))[:1200])
+                    text = pytesseract.image_to_string(
+                        candidate_gray, lang="rus+eng", config=f"--psm {psm}"
                     )
-                    crop_group = find_group(crop_data)
-                    if crop_group:
-                        crop_group["x"] = crop_group["x"] // 2 + crop_left
-                        crop_group["y"] = crop_group["y"] // 2 + crop_top
-                        crop_group["w"] = max(1, crop_group["w"] // 2)
-                        crop_group["h"] = max(1, crop_group["h"] // 2)
-                        candidate_group = crop_group
-                        print(
-                            "OCR_DIAGNOSTIC_GROUP_FOUND_IN_CORRECT_LABEL_COLUMN:",
-                            candidate_group
-                        )
-                        break
+                    score = sum(
+                        max(0, float(conf))
+                        for conf, word in zip(data["conf"], data["text"])
+                        if word.strip()
+                    )
+                    if score > candidate_best_score:
+                        candidate_best_score = score
+                        candidate_best_text = text
+                        candidate_best_data = data
+                candidate_group = (
+                    find_group(candidate_best_data)
+                    if candidate_best_data else None
+                )
 
             # Diagnostic OCR trace for schedule-detection failures.
             print("OCR_DIAGNOSTIC_POST:", candidate.get("post_url"))
@@ -621,7 +625,7 @@ def main():
                     group_candidates.append(word)
 
     column_bounds = None
-    if group:
+    if group and best_data:
         left, right = find_column_bounds(best_data, group, gray.width)
         column_bounds = {
             "left": left,
