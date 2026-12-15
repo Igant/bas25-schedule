@@ -485,10 +485,13 @@ def main():
             # First inspect only the known BAS-25 label area. This is faster
             # and more reliable than running full-page OCR on a dense table.
             image_width, image_height = candidate_gray.size
-            crop_left = int(image_width * 0.40)
-            crop_top = int(image_height * 0.90)
-            crop_right = int(image_width * 0.56)
-            crop_bottom = int(image_height * 0.999)
+            # The BAS-25 label sits in a small cell at the bottom of the
+            # right-hand timetable block. Keep the crop tight: including the
+            # large blank margin below the table made Tesseract miss the text.
+            crop_left = int(image_width * 0.415)
+            crop_top = int(image_height * 0.915)
+            crop_right = int(image_width * 0.520)
+            crop_bottom = int(image_height * 0.960)
             label_crop = candidate_gray.crop((
                 crop_left, crop_top, crop_right, crop_bottom
             ))
@@ -498,7 +501,7 @@ def main():
                 Image.Resampling.LANCZOS
             )
 
-            for crop_psm in (12, 6, 11, 7):
+            for crop_psm in (11, 12, 6, 7):
                 crop_data = pytesseract.image_to_data(
                     label_crop,
                     lang="rus+eng",
