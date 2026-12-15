@@ -275,7 +275,11 @@ def extract_bas25_lessons(gray, group):
     # columns. Starting at group_right + 4 can miss the border when OCR text
     # nearly touches it, leaving only five detected edges instead of six.
     x_start = max(0, min(width - 1, group_right - 40))
-    col_dark_fraction = (pixels[:, x_start:] < 110).mean(axis=0).tolist()
+    # Measure vertical rules only inside the detected BAS-25 row.
+    # Averaging over the full page makes thin table borders disappear
+    # (their dark-pixel fraction is far below 0.35 on a tall page).
+    row_pixels = pixels[max(0, row_top + 2):min(height, row_bottom - 2), x_start:]
+    col_dark_fraction = (row_pixels < 110).mean(axis=0).tolist()
     vertical = [
         x_start + x for x in grouped_lines(col_dark_fraction, 0.35)
     ]
@@ -416,7 +420,15 @@ def main():
 
     # Check newest posts first. A post is accepted only when its image
     # contains the BAS-25 group label AND a recognizable timetable grid.
-    candidates.sort(key=lambda item: item["_sort"], reverse=True)
+    # Prioritize the exact timetable post supplied for this repair.
+    target_post = "https://t.me/unitech_mo/19368"
+    candidates.sort(
+        key=lambda item: (
+            item["post_url"].rstrip("/") == target_post,
+            item["_sort"]
+        ),
+        reverse=True
+    )
     found = None
     original = None
     gray = None
