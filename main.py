@@ -384,77 +384,96 @@ def extract_bas25_lessons(gray, group):
 
 
 def main():
-    response = requests.get(URL, headers=HEADERS, timeout=30)
+    target_post_id = "19373"
+    channel_url = "https://t.me/s/unitech_mo"
+    response = requests.get(channel_url, headers=HEADERS, timeout=30)
     response.raise_for_status()
 
-    soup = BeautifulSoup(response.text, "html.parser")
     candidates = []
+    scanned_post_ids = []
 
-    for msg in soup.select(".tgme_widget_message"):
-        photo = msg.select_one(".tgme_widget_message_photo_wrap")
-        time_el = msg.select_one("time")
+    # First inspect the channel feed. Telegram's data-post attribute is the
+    # canonical message identifier; date-link hrefs can vary or be rewritten.
+    html_documents = [response.text]
+    for document_index in range(2):
+        soup = BeautifulSoup(html_documents[-1], "html.parser")
 
-        if not photo or not time_el or not time_el.get("datetime"):
-            continue
+        for msg in soup.select(".tgme_widget_message"):
+            data_post = (msg.get("data-post") or "").strip()
+            post_id = data_post.rsplit("/", 1)[-1] if data_post else ""
+            if post_id:
+                scanned_post_ids.append(post_id)
 
-        match = re.search(
-            r"""url\(['"]?(.*?)['"]?\)""",
-            photo.get("style", "")
-        )
-        if not match:
-            continue
+            photo = msg.select_one(".tgme_widget_message_photo_wrap")
+            time_el = msg.select_one("time")
+            if not photo or not time_el or not time_el.get("datetime"):
+                continue
 
-        try:
-            published_utc = datetime.fromisoformat(
-                time_el["datetime"].replace("Z", "+00:00")
+            match = re.search(
+                r"""url\(['"]?(.*?)['"]?\)""",
+                photo.get("style", "")
             )
-            published_moscow = published_utc.astimezone(MOSCOW)
-        except (ValueError, TypeError):
-            continue
+            if not match:
+                continue
 
-        # Do not rely on a narrow posting-time window: Telegram posts can
-        # arrive late or the scheduled GitHub run can be delayed. Scan every
-        # recent photo post and let the BAS-25 timetable/grid checks below
-        # distinguish a real schedule from ordinary channel news.
-        age = datetime.now(timezone.utc) - published_utc
-        if age < timedelta(minutes=-5) or age > MAX_POST_AGE:
-            continue
+            try:
+                published_utc = datetime.fromisoformat(
+                    time_el["datetime"].replace("Z", "+00:00")
+                )
+                published_moscow = published_utc.astimezone(MOSCOW)
+            except (ValueError, TypeError):
+                continue
 
-        link_el = msg.select_one(".tgme_widget_message_date")
-        candidates.append({
-            "photo_url": urljoin(URL, match.group(1)),
-            "published_at": published_utc.isoformat(),
-            "published_moscow": published_moscow.isoformat(),
-            "schedule_for": (published_moscow.date() + timedelta(days=1)).isoformat(),
-            "post_url": urljoin(URL, link_el.get("href")) if link_el else URL,
-            "_sort": published_utc
-        })
+            is_target = post_id == target_post_id
+            age = datetime.now(timezone.utc) - published_utc
+            # The explicitly supplied post is allowed even if older than
+            # the ordinary feed window. Other posts remain limited to 48h.
+            if not is_target and (
+                age < timedelta(minutes=-5) or age > MAX_POST_AGE
+            ):
+                continue
 
-    if not candidates:
-        raise RuntimeError(
-            "No photo post found in the last 48 hours"
-        )
+            link_el = msg.select_one(".tgme_widget_message_date")
+            post_url = (
+                f"https://t.me/{data_post}"
+                if data_post else
+                (urljoin(channel_url, link_el.get("href")) if link_el else channel_url)
+            )
+            candidates.append({
+                "photo_url": urljoin(channel_url, match.group(1)),
+                "published_at": published_utc.isoformat(),
+                "published_moscow": published_moscow.isoformat(),
+                "schedule_for": (published_moscow.date() + timedelta(days=1)).isoformat(),
+                "post_url": post_url,
+                "post_id": post_id,
+                "_sort": published_utc
+            })
 
-    # Check newest posts first. A post is accepted only when its image
-    # contains the BAS-25 group label AND a recognizable timetable grid.
-    # Prioritize the exact timetable post supplied for this repair.
-    target_post_id = "19373"
+        if any(item.get("post_id") == target_post_id for item in candidates):
+            break
 
-    # Telegram's widget links may include query parameters (for example
-    # ?single). Match the message ID from the URL path, not the whole URL.
-    # Keep the channel preview endpoint unmodified so it returns the feed.
-    candidates = [
+        # A channel preview contains only a limited number of recent messages.
+        # Ask Telegram for the exact public post page if it was not in the feed.
+        if document_index == 0:
+            exact_url = f"https://t.me/s/unitech_mo/{target_post_id}"
+            exact_response = requests.get(exact_url, headers=HEADERS, timeout=30)
+            exact_response.raise_for_status()
+            html_documents.append(exact_response.text)
+
+    target_candidates = [
         item for item in candidates
-        if re.search(
-            rf"/unitech_mo/{re.escape(target_post_id)}(?:/|$)",
-            item["post_url"].split("?", 1)[0]
-        )
+        if item.get("post_id") == target_post_id
     ]
-    if not candidates:
+    if not target_candidates:
+        scanned = ", ".join(dict.fromkeys(scanned_post_ids[-30:]))
         raise RuntimeError(
-            f"Target Telegram post ID {target_post_id} was not present in the "
-            "channel feed HTML. Existing schedule.json was left unchanged."
+            f"Target Telegram post ID {target_post_id} was not found as a photo "
+            f"message in channel feed or direct post page. "
+            f"Message IDs seen: {scanned or 'none'}. "
+            "Existing schedule.json was left unchanged."
         )
+
+    candidates = target_candidates
     candidates.sort(key=lambda item: item["_sort"], reverse=True)
     found = None
     original = None
