@@ -488,10 +488,10 @@ def main():
             # The BAS-25 label sits in a small cell at the bottom of the
             # right-hand timetable block. Keep the crop tight: including the
             # large blank margin below the table made Tesseract miss the text.
-            crop_left = int(image_width * 0.415)
-            crop_top = int(image_height * 0.915)
-            crop_right = int(image_width * 0.520)
-            crop_bottom = int(image_height * 0.960)
+            crop_left = int(image_width * 0.438)
+            crop_top = int(image_height * 0.928)
+            crop_right = int(image_width * 0.548)
+            crop_bottom = int(image_height * 0.970)
             label_crop = candidate_gray.crop((
                 crop_left, crop_top, crop_right, crop_bottom
             ))
