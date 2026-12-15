@@ -438,7 +438,7 @@ def main():
     # Check newest posts first. A post is accepted only when its image
     # contains the BAS-25 group label AND a recognizable timetable grid.
     # Prioritize the exact timetable post supplied for this repair.
-    target_post = "https://t.me/unitech_mo/19368"
+    target_post = "https://t.me/unitech_mo/19373"
     candidates.sort(
         key=lambda item: (
             item["post_url"].rstrip("/") == target_post,
