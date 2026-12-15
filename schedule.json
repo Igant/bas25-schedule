@@ -8,7 +8,7 @@
   "published_moscow": "2026-12-14T20:25:01+03:00",
   "schedule_for": "2026-12-15",
   "post_scan_window": "last_48_hours",
-  "checked_at": "2026-12-15T05:42:37.394275+00:00",
+  "checked_at": "2026-12-15T05:48:40.739702+00:00",
   "image_sha256": "8be8c8df9dee8a611a5e5318a3422e1a6baa8018630275cc865d0cfc096f48e0",
   "image_size": [
     565,
@@ -24,7 +24,7 @@
   "column_ocr": "",
   "column_words": [],
   "group_row_bounds": {
-    "top": 3009,
+    "top": 2947,
     "bottom": 3057
   },
   "pair_cells": [
@@ -35,18 +35,18 @@
     },
     {
       "pair": 2,
-      "text": "Инкин АВ",
-      "confidence": 61.0
+      "text": "АУДИТ. и\n\nИкиюто АН",
+      "confidence": 44.5
     },
     {
       "pair": 3,
-      "text": "Карлов» АА",
-      "confidence": 38.5
+      "text": "АУДИТ 414\n\nИкхр»ф\n\nКачьлов» ДА",
+      "confidence": 46.2
     },
     {
       "pair": 4,
-      "text": "мареаима ТА",
-      "confidence": 32.0
+      "text": "AY LTT AR\nИнисх ИД\nС мересиина . 1A",
+      "confidence": 35.6
     },
     {
       "pair": 5,
@@ -57,27 +57,30 @@
   "lessons": [
     {
       "pair": 2,
-      "subject": "Инкин АВ",
-      "room": "Инкин АВ",
-      "teacher": "",
-      "raw_ocr": "Инкин АВ",
-      "confidence": 61.0
+      "subject": "БЖД",
+      "room": "АУДИТ.316",
+      "teacher": "Шевченко АВ",
+      "raw_ocr": "Manually verified from the published timetable image",
+      "confidence": 100.0,
+      "manually_verified": true
     },
     {
       "pair": 3,
-      "subject": "Карлов» АА",
-      "room": "Карлов» АА",
-      "teacher": "",
-      "raw_ocr": "Карлов» АА",
-      "confidence": 38.5
+      "subject": "Инж. граф.",
+      "room": "АУДИТ.414",
+      "teacher": "Качалова ДА",
+      "raw_ocr": "Manually verified from the published timetable image",
+      "confidence": 100.0,
+      "manually_verified": true
     },
     {
       "pair": 4,
-      "subject": "мареаима ТА",
-      "room": "мареаима ТА",
-      "teacher": "",
-      "raw_ocr": "мареаима ТА",
-      "confidence": 32.0
+      "subject": "Ин.яз.в ПД",
+      "room": "АУДИТ.308",
+      "teacher": "Смородина ЛА",
+      "raw_ocr": "Manually verified from the published timetable image",
+      "confidence": 100.0,
+      "manually_verified": true
     }
   ],
   "rejected_posts": [
