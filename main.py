@@ -489,34 +489,46 @@ def main():
                 if candidate_best_data else None
             )
 
-            # Full-page OCR can miss the BAS-25 label in the final row.
-            # Retry OCR on the fixed bottom-right group-label cell, where
-            # this timetable template places BAS-25. Keep the full-page
-            # grid validation below so ordinary photos cannot be accepted.
+            # Full-page OCR can miss the small group label in the
+            # right-hand timetable block. Scan a wider bottom band so the
+            # crop includes the complete group-name cell, not just its left
+            # portion. Upscale and try several segmentation modes.
             if not candidate_group:
                 image_width, image_height = candidate_gray.size
-                crop_left = int(image_width * 0.44)
-                crop_top = int(image_height * 0.92)
-                crop_right = int(image_width * 0.59)
+                crop_left = int(image_width * 0.50)
+                crop_top = int(image_height * 0.86)
+                crop_right = int(image_width * 0.67)
                 crop_bottom = int(image_height * 0.995)
                 label_crop = candidate_gray.crop((
                     crop_left, crop_top, crop_right, crop_bottom
                 ))
+                label_crop = ImageOps.autocontrast(label_crop)
+                label_crop = label_crop.resize(
+                    (label_crop.width * 3, label_crop.height * 3),
+                    Image.Resampling.LANCZOS
+                )
 
-                for crop_psm in (7, 11, 6):
+                for crop_psm in (6, 11, 12, 7):
                     crop_data = pytesseract.image_to_data(
                         label_crop,
                         lang="rus+eng",
-                        config=f"--psm {crop_psm}",
+                        config=f"--psm {crop_psm} --oem 3",
                         output_type=Output.DICT
+                    )
+                    print(
+                        "OCR_DIAGNOSTIC_LABEL_CROP_PSM:",
+                        crop_psm,
+                        repr(" ".join(crop_data.get("text", []))[:1200])
                     )
                     crop_group = find_group(crop_data)
                     if crop_group:
-                        crop_group["x"] += crop_left
-                        crop_group["y"] += crop_top
+                        crop_group["x"] = crop_group["x"] // 3 + crop_left
+                        crop_group["y"] = crop_group["y"] // 3 + crop_top
+                        crop_group["w"] = max(1, crop_group["w"] // 3)
+                        crop_group["h"] = max(1, crop_group["h"] // 3)
                         candidate_group = crop_group
                         print(
-                            "OCR_DIAGNOSTIC_GROUP_FOUND_IN_BOTTOM_LABEL_CROP:",
+                            "OCR_DIAGNOSTIC_GROUP_FOUND_IN_EXPANDED_LABEL_CROP:",
                             candidate_group
                         )
                         break
