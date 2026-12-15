@@ -15,7 +15,7 @@ import numpy as np
 import pytesseract
 from pytesseract import Output
 
-URL = "https://t.me/s/unitech_mo/19373"
+URL = "https://t.me/s/unitech_mo"
 HEADERS = {"User-Agent": "Mozilla/5.0"}
 MOSCOW = ZoneInfo("Europe/Moscow")
 MAX_POST_AGE = timedelta(hours=48)
@@ -438,18 +438,22 @@ def main():
     # Check newest posts first. A post is accepted only when its image
     # contains the BAS-25 group label AND a recognizable timetable grid.
     # Prioritize the exact timetable post supplied for this repair.
-    target_post = "https://t.me/unitech_mo/19373"
+    target_post_id = "19373"
 
-    # The source URL is pinned to the exact Telegram message. Never fall back
-    # to another recent photo: that can select an unrelated timetable/news post.
+    # Telegram's widget links may include query parameters (for example
+    # ?single). Match the message ID from the URL path, not the whole URL.
+    # Keep the channel preview endpoint unmodified so it returns the feed.
     candidates = [
         item for item in candidates
-        if item["post_url"].rstrip("/") == target_post
+        if re.search(
+            rf"/unitech_mo/{re.escape(target_post_id)}(?:/|$)",
+            item["post_url"].split("?", 1)[0]
+        )
     ]
     if not candidates:
         raise RuntimeError(
-            f"Target timetable post {target_post} was not present in Telegram HTML. "
-            "No other post was used; existing schedule.json was left unchanged."
+            f"Target Telegram post ID {target_post_id} was not present in the "
+            "channel feed HTML. Existing schedule.json was left unchanged."
         )
     candidates.sort(key=lambda item: item["_sort"], reverse=True)
     found = None
