@@ -1,85 +1,114 @@
 {
   "group_candidates": [],
   "group": "БАС-25",
-  "source": "manual_user_image",
-  "photo_url": null,
-  "post_url": null,
-  "published_at": null,
-  "published_moscow": null,
+  "source": "https://t.me/s/unitech_mo",
+  "photo_url": "https://cdn4.telesco.pe/file/AWe5Xim5x23eq4cvKBQ6tEn_29uklgx39a1NJn65qOIQVxWZmOH7nVWLclvXcSxKVzZS8t8CDpjgQOqZLRJtBKRB_XLs9n_1pk1ICO8sccrCrpfPTx50vyNzzi3sNbVTgBOTLozmOs7mc9wcvLPnk1-H1S569Z7yTeYspGbe-SmOqSVIxH5Q9x_5xt4UktxhnRnUoridK2rhudWuSL8L0WMkOgt7CrDjlnOgaV47TYCnDHUX9vgr-0SFunBlOiR4NNIo5RcM-rQonoezAkxlXd-excEvPnaP2b_fwE8cnEdrJZQny_-01cu5lFjkW228CG8V7A65LulWP9iSs53VXg.jpg",
+  "post_url": "https://t.me/unitech_mo/19373",
+  "published_at": "2026-12-14T17:25:01+00:00",
+  "published_moscow": "2026-12-14T20:25:01+03:00",
   "schedule_for": "2026-12-15",
-  "post_scan_window": "manual",
-  "checked_at": "2026-12-15T07:34:00+03:00",
-  "image_sha256": "30dedaea7c4add80ef6581c973492ffee8eca8a1e435c9108ba314b98842b34a",
-  "image_size": [1085, 1536],
-  "processed_size": [1085, 1536],
+  "post_scan_window": "last_48_hours",
+  "checked_at": "2026-12-15T05:38:56.651887+00:00",
+  "image_sha256": "8be8c8df9dee8a611a5e5318a3422e1a6baa8018630275cc865d0cfc096f48e0",
+  "image_size": [
+    565,
+    800
+  ],
+  "processed_size": [
+    2260,
+    3200
+  ],
   "group_detected": true,
   "column_bounds": null,
-  "ocr_text": "Расписание БАС-25 вручную проверено по изображению пользователя. Заголовок: Вторник, 15 декабря 2026 г., знаменатель.",
+  "ocr_text": "BAS-25 detected in targeted group-label crop",
   "column_ocr": "",
   "column_words": [],
-  "group_row_bounds": null,
+  "group_row_bounds": {
+    "top": 2837,
+    "bottom": 3057
+  },
   "pair_cells": [
     {
       "pair": 1,
-      "text": "",
-      "confidence": 100,
-      "manually_verified": true
+      "text": "АУЛИТ.16\nБЖД\nШукченю ЛВ",
+      "confidence": 47.0
     },
     {
       "pair": 2,
-      "text": "АУДИТ.316\nБЖД\nШевченко АВ",
-      "confidence": 100,
-      "manually_verified": true
+      "text": "AY TIT 316\nБЖД\nИнкчежко АВ\nАУДИТ. JIG\nЕД\nИкиюсо АВ",
+      "confidence": 49.4
     },
     {
       "pair": 3,
-      "text": "АУДИТ.414\nИнж. граф.\nКачалова ДА",
-      "confidence": 100,
-      "manually_verified": true
+      "text": "АУЛИТ.\n\nTw polo\n\nYates М\n\nАУДИТ 414\n\nИкх tpag\n\nKauarona ДА",
+      "confidence": 50.0
     },
     {
       "pair": 4,
-      "text": "АУДИТ.308\nИн.яз.в ПД\nСмородина ЛА",
-      "confidence": 100,
-      "manually_verified": true
+      "text": "АУДИТ\n\nИн.мсх ИЛ\n\nС мересиина . 1A",
+      "confidence": 29.9
     },
     {
       "pair": 5,
       "text": "",
-      "confidence": 100,
-      "manually_verified": true
+      "confidence": 0
     }
   ],
   "lessons": [
     {
+      "pair": 1,
+      "subject": "БЖД",
+      "room": "АУЛИТ.16",
+      "teacher": "Шукченю ЛВ",
+      "raw_ocr": "АУЛИТ.16\nБЖД\nШукченю ЛВ",
+      "confidence": 47.0
+    },
+    {
       "pair": 2,
       "subject": "БЖД",
-      "room": "АУДИТ.316",
-      "teacher": "Шевченко АВ",
-      "raw_ocr": "Manually verified from user-provided timetable image",
-      "confidence": 100,
-      "manually_verified": true
+      "room": "AY TIT 316",
+      "teacher": "Инкчежко АВ",
+      "raw_ocr": "AY TIT 316\nБЖД\nИнкчежко АВ\nАУДИТ. JIG\nЕД\nИкиюсо АВ",
+      "confidence": 49.4
     },
     {
       "pair": 3,
-      "subject": "Инж. граф.",
-      "room": "АУДИТ.414",
-      "teacher": "Качалова ДА",
-      "raw_ocr": "Manually verified from user-provided timetable image",
-      "confidence": 100,
-      "manually_verified": true
+      "subject": "Tw polo",
+      "room": "АУЛИТ.",
+      "teacher": "Yates М",
+      "raw_ocr": "АУЛИТ.\n\nTw polo\n\nYates М\n\nАУДИТ 414\n\nИкх tpag\n\nKauarona ДА",
+      "confidence": 50.0
     },
     {
       "pair": 4,
-      "subject": "Ин.яз.в ПД",
-      "room": "АУДИТ.308",
-      "teacher": "Смородина ЛА",
-      "raw_ocr": "Manually verified from user-provided timetable image",
-      "confidence": 100,
-      "manually_verified": true
+      "subject": "Ин.мсх ИЛ",
+      "room": "АУДИТ",
+      "teacher": "С мересиина . 1A",
+      "raw_ocr": "АУДИТ\n\nИн.мсх ИЛ\n\nС мересиина . 1A",
+      "confidence": 29.9
     }
   ],
-  "rejected_posts": [],
-  "status": "lessons_ready",
-  "manual_verification": "Verified from user-provided timetable image; header says Tuesday, 15 December 2026, знаменатель."
+  "rejected_posts": [
+    {
+      "post_url": "https://t.me/unitech_mo/19373",
+      "reason": "BAS-25 group label not found"
+    },
+    {
+      "post_url": "https://t.me/unitech_mo/19373",
+      "reason": "BAS-25 group label not found"
+    },
+    {
+      "post_url": "https://t.me/unitech_mo/19373",
+      "reason": "BAS-25 group label not found"
+    },
+    {
+      "post_url": "https://t.me/unitech_mo/19373",
+      "reason": "BAS-25 group label not found"
+    },
+    {
+      "post_url": "https://t.me/unitech_mo/19373",
+      "reason": "BAS-25 group label not found"
+    }
+  ],
+  "status": "lessons_ready"
 }
