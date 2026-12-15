@@ -387,7 +387,8 @@ def extract_bas25_lessons(gray, group):
 
 
 def main():
-    target_post_id = "19373"
+    # Automatically scan recent channel posts; do not pin the updater to one Telegram message.
+    target_post_id = None
     channel_url = "https://t.me/s/unitech_mo"
     response = requests.get(channel_url, headers=HEADERS, timeout=30)
     response.raise_for_status()
@@ -420,7 +421,7 @@ def main():
             except (ValueError, TypeError):
                 continue
 
-            is_target = post_id == target_post_id
+            is_target = target_post_id is not None and post_id == target_post_id
             age = datetime.now(timezone.utc) - published_utc
             # The explicitly supplied post is allowed even if older than
             # the ordinary feed window. Other posts remain limited to 48h.
@@ -458,21 +459,21 @@ def main():
                     "_sort": published_utc
                 })
 
-        if any(item.get("post_id") == target_post_id for item in candidates):
+        if target_post_id is not None and any(item.get("post_id") == target_post_id for item in candidates):
             break
 
         # A channel preview contains only a limited number of recent messages.
         # Ask Telegram for the exact public post page if it was not in the feed.
-        if document_index == 0:
+        if document_index == 0 and target_post_id is not None:
             exact_url = f"https://t.me/unitech_mo/{target_post_id}?embed=1"
             exact_response = requests.get(exact_url, headers=HEADERS, timeout=30)
             exact_response.raise_for_status()
             html_documents.append(exact_response.text)
 
-    target_candidates = [
-        item for item in candidates
-        if item.get("post_id") == target_post_id
-    ]
+    target_candidates = (
+        [item for item in candidates if item.get("post_id") == target_post_id]
+        if target_post_id is not None else candidates
+    )
     if not target_candidates:
         scanned = ", ".join(dict.fromkeys(scanned_post_ids[-30:]))
         raise RuntimeError(
