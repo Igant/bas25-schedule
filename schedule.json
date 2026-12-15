@@ -6,53 +6,40 @@
   "post_url": null,
   "published_at": null,
   "published_moscow": null,
-  "schedule_for": "2026-12-14",
-  "post_scan_window": "last_48_hours",
-  "checked_at": "2026-12-14T15:00:00+00:00",
-  "image_sha256": "31e8bd9e895b9ca3f78242f4be135464c13f3ae3b697ef7525e4c6447649b9f8",
-  "image_size": [
-    565,
-    800
-  ],
-  "processed_size": [
-    2260,
-    3200
-  ],
+  "schedule_for": "2026-12-15",
+  "post_scan_window": "manual",
+  "checked_at": "2026-12-15T07:34:00+03:00",
+  "image_sha256": "30dedaea7c4add80ef6581c973492ffee8eca8a1e435c9108ba314b98842b34a",
+  "image_size": [1085, 1536],
+  "processed_size": [1085, 1536],
   "group_detected": true,
-  "column_bounds": {
-    "left": 863,
-    "right": 1203,
-    "width": 340
-  },
-  "ocr_text": "Расписание БАС-25 вручную проверено по изображению, присланному пользователем. В заголовке изображения указано: Понедельник, 14 ноября 2026г., знаменатель. По подтверждению пользователя временно применено на 14 декабря 2026г.",
+  "column_bounds": null,
+  "ocr_text": "Расписание БАС-25 вручную проверено по изображению пользователя. Заголовок: Вторник, 15 декабря 2026 г., знаменатель.",
   "column_ocr": "",
   "column_words": [],
-  "group_row_bounds": {
-    "top": 2735,
-    "bottom": 2949
-  },
+  "group_row_bounds": null,
   "pair_cells": [
     {
       "pair": 1,
-      "text": "АУДИТ.414\nИнж. граф.\nКачалова ДА",
+      "text": "",
       "confidence": 100,
       "manually_verified": true
     },
     {
       "pair": 2,
-      "text": "АУДИТ.3086\nМатериаловед.\nЧеркашина ДА",
+      "text": "АУДИТ.316\nБЖД\nШевченко АВ",
       "confidence": 100,
       "manually_verified": true
     },
     {
       "pair": 3,
-      "text": "АУД.402\nМСС\nДевбелева НИ",
+      "text": "АУДИТ.414\nИнж. граф.\nКачалова ДА",
       "confidence": 100,
       "manually_verified": true
     },
     {
       "pair": 4,
-      "text": "",
+      "text": "АУДИТ.308\nИн.яз.в ПД\nСмородина ЛА",
       "confidence": 100,
       "manually_verified": true
     },
@@ -65,7 +52,16 @@
   ],
   "lessons": [
     {
-      "pair": 1,
+      "pair": 2,
+      "subject": "БЖД",
+      "room": "АУДИТ.316",
+      "teacher": "Шевченко АВ",
+      "raw_ocr": "Manually verified from user-provided timetable image",
+      "confidence": 100,
+      "manually_verified": true
+    },
+    {
+      "pair": 3,
       "subject": "Инж. граф.",
       "room": "АУДИТ.414",
       "teacher": "Качалова ДА",
@@ -74,19 +70,10 @@
       "manually_verified": true
     },
     {
-      "pair": 2,
-      "subject": "Материаловед.",
-      "room": "АУДИТ.3086",
-      "teacher": "Черкашина ДА",
-      "raw_ocr": "Manually verified from user-provided timetable image",
-      "confidence": 100,
-      "manually_verified": true
-    },
-    {
-      "pair": 3,
-      "subject": "МСС",
-      "room": "АУД.402",
-      "teacher": "Девбелева НИ",
+      "pair": 4,
+      "subject": "Ин.яз.в ПД",
+      "room": "АУДИТ.308",
+      "teacher": "Смородина ЛА",
       "raw_ocr": "Manually verified from user-provided timetable image",
       "confidence": 100,
       "manually_verified": true
@@ -94,5 +81,5 @@
   ],
   "rejected_posts": [],
   "status": "lessons_ready",
-  "manual_verification": "Verified from user-provided timetable image; temporarily assigned to 2026-12-14 at user request. Image header itself says 14 November 2026."
+  "manual_verification": "Verified from user-provided timetable image; header says Tuesday, 15 December 2026, знаменатель."
 }
