@@ -226,8 +226,8 @@ def recognize_column_words(crop):
 
 
 def grouped_lines(values, threshold):
-    """Group adjacent dark projection coordinates into line centers."""
-    indexes = [i for i, value in enumerate(values) if value < threshold]
+    """Group adjacent coordinates whose dark-pixel fraction exceeds threshold."""
+    indexes = [i for i, value in enumerate(values) if value > threshold]
     groups = []
     for index in indexes:
         if not groups or index > groups[-1][-1] + 1:
@@ -239,6 +239,20 @@ def grouped_lines(values, threshold):
         for group in groups
         if len(group) >= 2
     ]
+
+
+def vertical_line_centers(row_pixels, darkness=110, min_run_fraction=0.5):
+    """Find continuous vertical table rules, ignoring short text strokes."""
+    dark = row_pixels < darkness
+    run = np.zeros(dark.shape[1], dtype=np.int32)
+    longest = np.zeros(dark.shape[1], dtype=np.int32)
+
+    for scanline in dark:
+        run = np.where(scanline, run + 1, 0)
+        longest = np.maximum(longest, run)
+
+    min_run = max(12, int(dark.shape[0] * min_run_fraction))
+    return grouped_lines((longest >= min_run).astype(float), 0.5)
 
 
 def extract_bas25_lessons(gray, group):
@@ -279,9 +293,12 @@ def extract_bas25_lessons(gray, group):
     # Averaging over the full page makes thin table borders disappear
     # (their dark-pixel fraction is far below 0.35 on a tall page).
     row_pixels = pixels[max(0, row_top + 2):min(height, row_bottom - 2), x_start:]
-    col_dark_fraction = (row_pixels < 110).mean(axis=0).tolist()
+    # A real table border is a continuous dark run through most of the row.
+    # OCR text creates many false peaks in simple column projections, so
+    # require a long uninterrupted vertical run before accepting a boundary.
     vertical = [
-        x_start + x for x in grouped_lines(col_dark_fraction, 0.35)
+        x_start + x
+        for x in vertical_line_centers(row_pixels, darkness=110, min_run_fraction=0.5)
     ]
     edges = [x for x in vertical if x >= x_start]
 
@@ -489,26 +506,26 @@ def main():
                 if candidate_best_data else None
             )
 
-            # Full-page OCR can miss the small group label in the
-            # right-hand timetable block. Scan a wider bottom band so the
-            # crop includes the complete group-name cell, not just its left
-            # portion. Upscale and try several segmentation modes.
+            # The BAS-25 label is in the lower part of the central
+            # group-name column. The previous crop started too far right and
+            # cut off the first half of the label. Scan the correct column,
+            # enlarge it, and use sparse-text OCR mode first.
             if not candidate_group:
                 image_width, image_height = candidate_gray.size
-                crop_left = int(image_width * 0.50)
-                crop_top = int(image_height * 0.86)
-                crop_right = int(image_width * 0.67)
-                crop_bottom = int(image_height * 0.995)
+                crop_left = int(image_width * 0.40)
+                crop_top = int(image_height * 0.90)
+                crop_right = int(image_width * 0.56)
+                crop_bottom = int(image_height * 0.999)
                 label_crop = candidate_gray.crop((
                     crop_left, crop_top, crop_right, crop_bottom
                 ))
                 label_crop = ImageOps.autocontrast(label_crop)
                 label_crop = label_crop.resize(
-                    (label_crop.width * 3, label_crop.height * 3),
+                    (label_crop.width * 2, label_crop.height * 2),
                     Image.Resampling.LANCZOS
                 )
 
-                for crop_psm in (6, 11, 12, 7):
+                for crop_psm in (12, 6, 11, 7):
                     crop_data = pytesseract.image_to_data(
                         label_crop,
                         lang="rus+eng",
@@ -522,13 +539,13 @@ def main():
                     )
                     crop_group = find_group(crop_data)
                     if crop_group:
-                        crop_group["x"] = crop_group["x"] // 3 + crop_left
-                        crop_group["y"] = crop_group["y"] // 3 + crop_top
-                        crop_group["w"] = max(1, crop_group["w"] // 3)
-                        crop_group["h"] = max(1, crop_group["h"] // 3)
+                        crop_group["x"] = crop_group["x"] // 2 + crop_left
+                        crop_group["y"] = crop_group["y"] // 2 + crop_top
+                        crop_group["w"] = max(1, crop_group["w"] // 2)
+                        crop_group["h"] = max(1, crop_group["h"] // 2)
                         candidate_group = crop_group
                         print(
-                            "OCR_DIAGNOSTIC_GROUP_FOUND_IN_EXPANDED_LABEL_CROP:",
+                            "OCR_DIAGNOSTIC_GROUP_FOUND_IN_CORRECT_LABEL_COLUMN:",
                             candidate_group
                         )
                         break
