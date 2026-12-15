@@ -455,7 +455,7 @@ def main():
         # A channel preview contains only a limited number of recent messages.
         # Ask Telegram for the exact public post page if it was not in the feed.
         if document_index == 0:
-            exact_url = f"https://t.me/s/unitech_mo/{target_post_id}"
+            exact_url = f"https://t.me/unitech_mo/{target_post_id}?embed=1"
             exact_response = requests.get(exact_url, headers=HEADERS, timeout=30)
             exact_response.raise_for_status()
             html_documents.append(exact_response.text)
