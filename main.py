@@ -273,7 +273,7 @@ def extract_bas25_lessons(gray, group):
     # on large white timetable images.
     row_dark_fraction = (pixels[y_start:y_end, :] < 110).mean(axis=1).tolist()
     horizontal = [
-        y_start + y for y in grouped_lines(row_dark_fraction, 0.35)
+        y_start + y for y in grouped_lines(row_dark_fraction, 0.25)
     ]
     above = [y for y in horizontal if y < group_center_y]
     below = [y for y in horizontal if y > group_center_y]
