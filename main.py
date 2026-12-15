@@ -542,7 +542,7 @@ def main():
                 "LABEL_CROP_BOX:",
                 (crop_left, crop_top, crop_right, crop_bottom)
             )
-            if candidate.get("post_url", "").rstrip("/") == target_post:
+            if candidate.get("post_id") == target_post_id:
                 candidate_image.save("debug/telegram_source.png")
                 label_crop.save("debug/bas25_label_crop.png")
                 candidate_gray.crop((
