@@ -457,6 +457,10 @@ def main():
     pair_cells = []
     rejected_posts = []
 
+    # Create diagnostics before OCR starts so failed recognition runs still
+    # upload the exact source image and crops used by GitHub Actions.
+    Path("debug").mkdir(exist_ok=True)
+
     for candidate in candidates:
         try:
             image_response = requests.get(
@@ -501,7 +505,25 @@ def main():
                 Image.Resampling.LANCZOS
             )
 
-            for crop_psm in (11, 12, 6, 7):
+            print(
+                "OCR_DIAGNOSTIC_IMAGE_SIZE:",
+                candidate_image.size,
+                "SCALED_SIZE:",
+                candidate_gray.size,
+                "LABEL_CROP_BOX:",
+                (crop_left, crop_top, crop_right, crop_bottom)
+            )
+            if candidate.get("post_url", "").rstrip("/") == target_post:
+                candidate_image.save("debug/telegram_source.png")
+                label_crop.save("debug/bas25_label_crop.png")
+                candidate_gray.crop((
+                    int(image_width * 0.40),
+                    int(image_height * 0.90),
+                    int(image_width * 0.57),
+                    int(image_height * 0.99)
+                )).save("debug/bas25_bottom_right_region.png")
+
+            for crop_psm in (6, 7, 13, 11, 12):
                 crop_data = pytesseract.image_to_data(
                     label_crop,
                     lang="rus+eng",
