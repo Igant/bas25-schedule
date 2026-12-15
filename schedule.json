@@ -2,14 +2,14 @@
   "group_candidates": [],
   "group": "БАС-25",
   "source": "https://t.me/s/unitech_mo",
-  "photo_url": "https://cdn4.telesco.pe/file/AWe5Xim5x23eq4cvKBQ6tEn_29uklgx39a1NJn65qOIQVxWZmOH7nVWLclvXcSxKVzZS8t8CDpjgQOqZLRJtBKRB_XLs9n_1pk1ICO8sccrCrpfPTx50vyNzzi3sNbVTgBOTLozmOs7mc9wcvLPnk1-H1S569Z7yTeYspGbe-SmOqSVIxH5Q9x_5xt4UktxhnRnUoridK2rhudWuSL8L0WMkOgt7CrDjlnOgaV47TYCnDHUX9vgr-0SFunBlOiR4NNIo5RcM-rQonoezAkxlXd-excEvPnaP2b_fwE8cnEdrJZQny_-01cu5lFjkW228CG8V7A65LulWP9iSs53VXg.jpg",
-  "post_url": "https://t.me/unitech_mo/19373",
-  "published_at": "2026-12-14T17:25:01+00:00",
-  "published_moscow": "2026-12-14T20:25:01+03:00",
-  "schedule_for": "2026-12-15",
+  "photo_url": "https://cdn4.telesco.pe/file/f8cb7YupTvmzYWMy8V-8GW2CQMQ-WN3Y5baS1VCqpTMqob4VO4S8Eu-Z-naTHL2BA-oZBVmlfjNJtFcZl3YNli-CBSXIH2jlxE3kXn_F2z_0WH3NPpBQ22Gx1L8WcsNXzg15wQouMm_0Y0a_vFHZhAY5aFFIWUxXKrixrq98AdFdT5IRU_XY8fBp_Qj4egofV-fR-3YgkK7os_sLKPd3y-JaLhplcZYSPZu4REN7zTOaHs07FRrmMnPsMA31aH-dK3MAWWuFlj1Vn-GjXbOcfcSpRQg1bQVIgDWWKoDr64rHYZ2zc9ah0T8MeB_DLSl3Dmznd8gNHD5gQjtyhDbw_Q.jpg",
+  "post_url": "https://t.me/unitech_mo/19396",
+  "published_at": "2026-12-15T17:20:03+00:00",
+  "published_moscow": "2026-12-15T20:20:03+03:00",
+  "schedule_for": "2026-12-16",
   "post_scan_window": "last_48_hours",
-  "checked_at": "2026-12-15T05:48:40.739702+00:00",
-  "image_sha256": "8be8c8df9dee8a611a5e5318a3422e1a6baa8018630275cc865d0cfc096f48e0",
+  "checked_at": "2026-12-15T19:24:56.029900+00:00",
+  "image_sha256": "dfc93c80582f0e18560a885ebb69d1192a0899aa75c6d98044658ed6d718ada5",
   "image_size": [
     565,
     800
@@ -24,8 +24,8 @@
   "column_ocr": "",
   "column_words": [],
   "group_row_bounds": {
-    "top": 2947,
-    "bottom": 3057
+    "top": 2976,
+    "bottom": 3084
   },
   "pair_cells": [
     {
@@ -35,18 +35,18 @@
     },
     {
       "pair": 2,
-      "text": "АУДИТ. и\n\nИкиюто АН",
-      "confidence": 44.5
+      "text": "AY UIT. 2\n\nИнязз ПД\n\nCywepomenm ЛА",
+      "confidence": 59.4
     },
     {
       "pair": 3,
-      "text": "АУДИТ 414\n\nИкхр»ф\n\nКачьлов» ДА",
-      "confidence": 46.2
+      "text": "Стр\nФгурл\nМиров МА",
+      "confidence": 28.0
     },
     {
       "pair": 4,
-      "text": "AY LTT AR\nИнисх ИД\nС мересиина . 1A",
-      "confidence": 35.6
+      "text": "AYILAM\n\nMOC\n\nJicete тока НИ",
+      "confidence": 51.0
     },
     {
       "pair": 5,
@@ -57,53 +57,29 @@
   "lessons": [
     {
       "pair": 2,
-      "subject": "БЖД",
-      "room": "АУДИТ.316",
-      "teacher": "Шевченко АВ",
-      "raw_ocr": "Manually verified from the published timetable image",
-      "confidence": 100.0,
-      "manually_verified": true
+      "subject": "Инязз ПД",
+      "room": "AY UIT. 2",
+      "teacher": "Cywepomenm ЛА",
+      "raw_ocr": "AY UIT. 2\n\nИнязз ПД\n\nCywepomenm ЛА",
+      "confidence": 59.4
     },
     {
       "pair": 3,
-      "subject": "Инж. граф.",
-      "room": "АУДИТ.414",
-      "teacher": "Качалова ДА",
-      "raw_ocr": "Manually verified from the published timetable image",
-      "confidence": 100.0,
-      "manually_verified": true
+      "subject": "Фгурл",
+      "room": "Стр",
+      "teacher": "Миров МА",
+      "raw_ocr": "Стр\nФгурл\nМиров МА",
+      "confidence": 28.0
     },
     {
       "pair": 4,
-      "subject": "Ин.яз.в ПД",
-      "room": "АУДИТ.308",
-      "teacher": "Смородина ЛА",
-      "raw_ocr": "Manually verified from the published timetable image",
-      "confidence": 100.0,
-      "manually_verified": true
+      "subject": "MOC",
+      "room": "AYILAM",
+      "teacher": "Jicete тока НИ",
+      "raw_ocr": "AYILAM\n\nMOC\n\nJicete тока НИ",
+      "confidence": 51.0
     }
   ],
-  "rejected_posts": [
-    {
-      "post_url": "https://t.me/unitech_mo/19373",
-      "reason": "BAS-25 group label not found"
-    },
-    {
-      "post_url": "https://t.me/unitech_mo/19373",
-      "reason": "BAS-25 group label not found"
-    },
-    {
-      "post_url": "https://t.me/unitech_mo/19373",
-      "reason": "BAS-25 group label not found"
-    },
-    {
-      "post_url": "https://t.me/unitech_mo/19373",
-      "reason": "BAS-25 group label not found"
-    },
-    {
-      "post_url": "https://t.me/unitech_mo/19373",
-      "reason": "BAS-25 group label not found"
-    }
-  ],
+  "rejected_posts": [],
   "status": "lessons_ready"
 }
