@@ -8,7 +8,7 @@
   "published_moscow": "2026-12-14T20:25:01+03:00",
   "schedule_for": "2026-12-15",
   "post_scan_window": "last_48_hours",
-  "checked_at": "2026-12-15T05:38:56.651887+00:00",
+  "checked_at": "2026-12-15T05:42:37.394275+00:00",
   "image_sha256": "8be8c8df9dee8a611a5e5318a3422e1a6baa8018630275cc865d0cfc096f48e0",
   "image_size": [
     565,
@@ -24,29 +24,29 @@
   "column_ocr": "",
   "column_words": [],
   "group_row_bounds": {
-    "top": 2837,
+    "top": 3009,
     "bottom": 3057
   },
   "pair_cells": [
     {
       "pair": 1,
-      "text": "АУЛИТ.16\nБЖД\nШукченю ЛВ",
-      "confidence": 47.0
+      "text": "",
+      "confidence": 0
     },
     {
       "pair": 2,
-      "text": "AY TIT 316\nБЖД\nИнкчежко АВ\nАУДИТ. JIG\nЕД\nИкиюсо АВ",
-      "confidence": 49.4
+      "text": "Инкин АВ",
+      "confidence": 61.0
     },
     {
       "pair": 3,
-      "text": "АУЛИТ.\n\nTw polo\n\nYates М\n\nАУДИТ 414\n\nИкх tpag\n\nKauarona ДА",
-      "confidence": 50.0
+      "text": "Карлов» АА",
+      "confidence": 38.5
     },
     {
       "pair": 4,
-      "text": "АУДИТ\n\nИн.мсх ИЛ\n\nС мересиина . 1A",
-      "confidence": 29.9
+      "text": "мареаима ТА",
+      "confidence": 32.0
     },
     {
       "pair": 5,
@@ -56,36 +56,28 @@
   ],
   "lessons": [
     {
-      "pair": 1,
-      "subject": "БЖД",
-      "room": "АУЛИТ.16",
-      "teacher": "Шукченю ЛВ",
-      "raw_ocr": "АУЛИТ.16\nБЖД\nШукченю ЛВ",
-      "confidence": 47.0
-    },
-    {
       "pair": 2,
-      "subject": "БЖД",
-      "room": "AY TIT 316",
-      "teacher": "Инкчежко АВ",
-      "raw_ocr": "AY TIT 316\nБЖД\nИнкчежко АВ\nАУДИТ. JIG\nЕД\nИкиюсо АВ",
-      "confidence": 49.4
+      "subject": "Инкин АВ",
+      "room": "Инкин АВ",
+      "teacher": "",
+      "raw_ocr": "Инкин АВ",
+      "confidence": 61.0
     },
     {
       "pair": 3,
-      "subject": "Tw polo",
-      "room": "АУЛИТ.",
-      "teacher": "Yates М",
-      "raw_ocr": "АУЛИТ.\n\nTw polo\n\nYates М\n\nАУДИТ 414\n\nИкх tpag\n\nKauarona ДА",
-      "confidence": 50.0
+      "subject": "Карлов» АА",
+      "room": "Карлов» АА",
+      "teacher": "",
+      "raw_ocr": "Карлов» АА",
+      "confidence": 38.5
     },
     {
       "pair": 4,
-      "subject": "Ин.мсх ИЛ",
-      "room": "АУДИТ",
-      "teacher": "С мересиина . 1A",
-      "raw_ocr": "АУДИТ\n\nИн.мсх ИЛ\n\nС мересиина . 1A",
-      "confidence": 29.9
+      "subject": "мареаима ТА",
+      "room": "мареаима ТА",
+      "teacher": "",
+      "raw_ocr": "мареаима ТА",
+      "confidence": 32.0
     }
   ],
   "rejected_posts": [
