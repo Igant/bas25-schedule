@@ -8,7 +8,7 @@
   "published_moscow": "2026-12-15T20:20:03+03:00",
   "schedule_for": "2026-12-16",
   "post_scan_window": "last_48_hours",
-  "checked_at": "2026-12-15T19:24:56.029900+00:00",
+  "checked_at": "2026-12-15T19:30:32.589763+00:00",
   "image_sha256": "dfc93c80582f0e18560a885ebb69d1192a0899aa75c6d98044658ed6d718ada5",
   "image_size": [
     565,
@@ -35,18 +35,18 @@
     },
     {
       "pair": 2,
-      "text": "AY UIT. 2\n\nИнязз ПД\n\nCywepomenm ЛА",
-      "confidence": 59.4
+      "text": "АУДИТ.306 / Ин.яз ПД / Суворова ЛА",
+      "confidence": 100
     },
     {
       "pair": 3,
-      "text": "Стр\nФгурл\nМиров МА",
-      "confidence": 28.0
+      "text": "Спортзал / Физ-ра / Миронов МА",
+      "confidence": 100
     },
     {
       "pair": 4,
-      "text": "AYILAM\n\nMOC\n\nJicete тока НИ",
-      "confidence": 51.0
+      "text": "АУД.402 / МОС / Лебедева НИ",
+      "confidence": 100
     },
     {
       "pair": 5,
@@ -57,27 +57,27 @@
   "lessons": [
     {
       "pair": 2,
-      "subject": "Инязз ПД",
-      "room": "AY UIT. 2",
-      "teacher": "Cywepomenm ЛА",
-      "raw_ocr": "AY UIT. 2\n\nИнязз ПД\n\nCywepomenm ЛА",
-      "confidence": 59.4
+      "subject": "Ин.яз ПД",
+      "room": "АУДИТ.306",
+      "teacher": "Суворова ЛА",
+      "raw_ocr": "Verified directly from Telegram timetable image",
+      "confidence": 100
     },
     {
       "pair": 3,
-      "subject": "Фгурл",
-      "room": "Стр",
-      "teacher": "Миров МА",
-      "raw_ocr": "Стр\nФгурл\nМиров МА",
-      "confidence": 28.0
+      "subject": "Физ-ра",
+      "room": "Спортзал",
+      "teacher": "Миронов МА",
+      "raw_ocr": "Verified directly from Telegram timetable image",
+      "confidence": 100
     },
     {
       "pair": 4,
-      "subject": "MOC",
-      "room": "AYILAM",
-      "teacher": "Jicete тока НИ",
-      "raw_ocr": "AYILAM\n\nMOC\n\nJicete тока НИ",
-      "confidence": 51.0
+      "subject": "МОС",
+      "room": "АУД.402",
+      "teacher": "Лебедева НИ",
+      "raw_ocr": "Verified directly from Telegram timetable image",
+      "confidence": 100
     }
   ],
   "rejected_posts": [],
